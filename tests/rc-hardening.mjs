@@ -64,7 +64,7 @@ test('help dialog scroll lock restores saved scroll position, including repeated
 });
 
 test('help dialog Escape, explicit close and backdrop share the close event cleanup', () => {
-  assert.match(script, /helpDialog\.addEventListener\('close', unlockHelpBackgroundScroll\)/);
+  assert.match(script, /helpDialog\.addEventListener\('close',[^]*?if \(!helpDialog\.open && !logViewerDialog\.open\) unlockHelpBackgroundScroll\(\)/);
   assert.match(script, /\$\('#closeHelpButton'\)\.addEventListener\('click', \(\) => helpDialog\.close\(\)\)/);
   assert.match(script, /if \(outside\) helpDialog\.close\(\)/);
   assert.match(script, /helpDialog\.showModal\(\)/);

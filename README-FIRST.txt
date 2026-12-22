@@ -1,7 +1,8 @@
-Web Serial Terminal v1.1.1
+Web Serial Terminal v1.2.0
 ==========================
 
-Browser Kitty's browser-only serial terminal: Text/HEX transmit and receive, command macros, local session logging.
+Browser Kitty's browser-only serial terminal: Text/HEX, command macros, local logs and a live chart for one named RX value.
+Open an app-exported JSONL file for inspection without a serial device, even offline.
 
 Live app: https://ttomohisa.github.io/htmlapps-web-serial-terminal/
 
@@ -16,8 +17,8 @@ Generated artifacts:
 Edit src/index.template.html, never generated HTML. The app never connects to a device automatically.
 
 Pico USB CDC test: docs/HARDWARE_TEST_PICO.ja.md
-v1.1.1 verification: docs/RELEASE_VERIFICATION_V1_1_1.ja.md
-English verification: docs/RELEASE_VERIFICATION_V1_1_1.md
+v1.2.0 verification: docs/RELEASE_VERIFICATION_V1_2_0.ja.md
+English verification: docs/RELEASE_VERIFICATION_V1_2_0.md
 Historical v1.0.0 record: docs/RELEASE_VERIFICATION.ja.md
 
 Download the ready-to-use HTML from https://github.com/ttomohisa/htmlapps-web-serial-terminal/releases/latest

@@ -47,7 +47,7 @@ async function verify(browser,file,language,width,height) {
   page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
   try {
     await page.goto(pathToFileURL(path.join(root,file)).href);
-    await page.waitForFunction(v=>document.querySelector('#aboutVersion')?.textContent.trim()==='v'+v,config.version);
+    await page.waitForFunction(v=>document.querySelector('#aboutVersion')?.textContent.trim()===v,config.version);
     if(await loc('html').getAttribute('lang')!==language)await loc('#languageButton').click();
     const title=loc('header h1');
     const titleMetrics=()=>title.evaluate(el=>{
@@ -90,13 +90,19 @@ async function verify(browser,file,language,width,height) {
     await page.evaluate(()=>scrollTo(0,0));
     await loc('#helpButton').focus();await page.keyboard.press('Enter');
     await help.waitFor();
+    const about=body.locator('.build-details'), license=about.locator('.license-details');
     const meta=loc('#buildMeta');
-    assert.ok(await body.evaluate(el=>el.lastElementChild.contains(document.querySelector('#buildMeta'))),'build is the last Help section');
-    assert.ok(await meta.isVisible());
-    assert.match(await body.locator('.about-meta').textContent(),/MIT/);
-    // A human-readable UTC label is fine; the time element is the exact build time.
+    assert.ok(await body.evaluate(el=>el.lastElementChild.contains(document.querySelector('#buildMeta'))),'About is the final Help section');
+    assert.equal(await about.getAttribute('open'),null,'About is initially collapsed');
+    assert.equal(await meta.isVisible(),false);
+    await about.locator('> summary').focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await meta.isVisible(),'About opens by keyboard');
+    assert.match(await about.textContent(),/MIT/);
+    assert.equal(await license.getAttribute('open'),null);
     assert.equal(await meta.getAttribute('datetime'),manifest.generatedAtUtc);
-    await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+    assert.match(await meta.textContent(),/ UTC$/);
+    await meta.scrollIntoViewIfNeeded();
     const end=await meta.evaluate(el=>{
       const range=document.createRange();range.selectNodeContents(el);
       const rects=Array.from(range.getClientRects());const r=rects[rects.length-1];
@@ -109,6 +115,9 @@ async function verify(browser,file,language,width,height) {
     await inside(close,width,height);
     if(file===config.build.output && [1360,320].includes(width))
       await page.screenshot({path:path.join(results,'help-'+language+'-'+width+'.png')});
+    await license.locator('> summary').focus();await page.keyboard.press('Enter');
+    assert.equal(await license.getAttribute('open'),'','nested license is operable by keyboard');
+    assert.ok(await help.isVisible(),'license activation is not a backdrop click');
     assert.ok(d.y>1,'backdrop exists');
     const before=await page.evaluate(()=>scrollY);
     await page.mouse.move(2,1);await page.mouse.wheel(0,400);await page.waitForTimeout(100);

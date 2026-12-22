@@ -6,6 +6,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const verifyLifecycle=require('./serial-lifecycle.browser.cjs');
+const {verifySavedViewer,verifyLiveChart}=require('./serial-inspection.browser.cjs');
 
 async function verify(browser,width,language) {
   const context=await browser.newContext({
@@ -178,10 +179,15 @@ async function verify(browser,width,language) {
     await verify(browser,1360,'ja');
     await verify(browser,320,'en');
     await verify(browser,393,'ja');
-    for(const file of ['index.html','index.self-extract.html']) {
+    for(const [file,opts] of [
+      ['index.html',{width:1360,height:900,lang:'en'}],
+      ['index.self-extract.html',{width:320,height:568,lang:'ja'}]
+    ]) {
       const url=pathToFileURL(path.resolve(__dirname,'../dist',file)).href;
       await verifyLifecycle(browser,url);
       await verifyLifecycle(browser,url,true);
+      await verifySavedViewer(browser,url,opts);
+      await verifyLiveChart(browser,url,opts);
     }
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

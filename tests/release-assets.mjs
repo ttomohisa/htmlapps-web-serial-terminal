@@ -48,10 +48,11 @@ test('release files agree with the build metadata and readable payload',()=>{
    assert.equal(createHash('sha256').update(artifact).digest('hex'),entry.sha256);
  }
 });
-test('four distinct real screenshot assets',()=>{
+test('distinct real screenshots of workbench and log viewer',()=>{
  const names=[
   ['assets/screenshot.png',1440,850],['assets/screenshot-en.png',1440,850],
-  ['assets/screenshot-mobile.png',390,900],['assets/screenshot-mobile-en.png',390,900]
+  ['assets/screenshot-mobile.png',390,900],['assets/screenshot-mobile-en.png',390,900],
+  ['assets/screenshot-log.png',1000,720],['assets/screenshot-log-en.png',1000,720]
  ];
  const hashes=[];
  for(const [path,width,minHeight] of names){
@@ -68,8 +69,10 @@ test('bilingual docs describe actual generated output and screenshot variants',(
  const en=string('README.md'),ja=string('README.ja.md');
  assert.match(en,/assets\/screenshot-en\.png/);
  assert.match(en,/assets\/screenshot-mobile-en\.png/);
+ assert.match(en,/assets\/screenshot-log-en\.png/);
  assert.match(ja,/assets\/screenshot\.png/);
  assert.match(ja,/assets\/screenshot-mobile\.png/);
+ assert.match(ja,/assets\/screenshot-log\.png/);
  for(const s of [en,ja]){
   for(const term of [config.build.output,config.build.selfExtract.output,config.slug+'.html',config.version]){
     assert.ok(s.includes(term),term);

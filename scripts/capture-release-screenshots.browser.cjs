@@ -14,10 +14,12 @@ const shots=[
   ['ja',1440,900,'screenshot.png'],
   ['en',1440,900,'screenshot-en.png'],
   ['ja',390,900,'screenshot-mobile.png'],
-  ['en',390,900,'screenshot-mobile-en.png']
+  ['en',390,900,'screenshot-mobile-en.png'],
+  ['ja',1000,720,'screenshot-log.png','log'],
+  ['en',1000,720,'screenshot-log-en.png','log']
 ];
 
-async function capture(browser,[lang,width,height,file]) {
+async function capture(browser,[lang,width,height,file,scene]) {
  const context=await browser.newContext({
    locale:lang==='ja'?'ja-JP':'en-US',
    viewport:{width,height},deviceScaleFactor:1,
@@ -41,35 +43,52 @@ async function capture(browser,[lang,width,height,file]) {
    });
  });
  try {
+   await page.clock.setFixedTime(new Date('2026-12-14T01:02:03.456Z'));
    await page.goto(pathToFileURL(path.join(root,'dist','index.html')).href);
    await page.waitForFunction(()=>!document.querySelector('#connectButton')?.disabled);
    if(await page.locator('html').getAttribute('lang')!==lang) await page.locator('#languageButton').click();
    await page.locator('#connectButton').click();
    await page.waitForFunction(()=>document.querySelector('.workspace')?.dataset.connectionStep==='connected');
    await page.locator('#timestampButton').click();
-   await page.evaluate(()=>{
-     const enc=new TextEncoder();
-     for(const row of ['boot complete\r\n','INFO sensor=24.1\r\n','WARN voltage low\r\n','ERROR test frame\r\n']){
-       window.__docFeed(enc.encode(row));
-     }
-   });
-   await page.waitForFunction(()=>document.querySelector('#terminal')?.textContent.includes('ERROR test frame'));
-   await page.locator('#addMarkerButton').click();
-   await page.locator('#markerInput').fill(lang==='ja'?'テスト中に確認':'Checked during test');
-   await page.locator('#markerForm').evaluate(form=>form.requestSubmit());
-   await page.waitForFunction(()=>document.querySelector('#terminal')?.textContent.includes('── '));
-   await page.locator('#filterTerminalButton').click();
-   await page.locator('#filterQuery').fill('ERROR');
-   await page.waitForFunction(()=>document.querySelector('#terminal mark')?.textContent==='ERROR');
-   if(width===1440) await page.locator('#settingsPanel').evaluate(el=>{el.open=true;});
+   if(scene==='log'){
+     const rows=[
+       ['rx','READY\r\n','52454144590D0A'],
+       ['tx','STATUS\n','5354415455530A'],
+       ['rx','temperature=24.1, fan=ON\r\n','74656D70657261747572653D32342E312C2066616E3D4F4E0D0A'],
+       ['marker',lang==='ja'?'ファンの動作を確認':'Checked the fan',''],
+       ['rx','temperature=24.6, fan=ON\r\n','74656D70657261747572653D32342E362C2066616E3D4F4E0D0A']
+     ].map(([direction,text,bytes],i)=>JSON.stringify({time:'2026-12-14T01:02:0'+(i+3)+'.456Z',direction,bytes,text}));
+     await page.locator('#openLogViewerButton').click();
+     await page.locator('#logViewerFile').setInputFiles({
+       name:'workbench-run.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from(rows.join('\n')+'\n')
+     });
+     await page.waitForFunction(()=>document.querySelector('#logViewerRecords')?.textContent.includes('temperature=24.6'));
+     await page.locator('#closeLogViewerButton').focus();
+   }else{
+     await page.locator('#toggleChartButton').click();
+     await page.locator('#chartKey').fill('temperature');
+     await page.locator('#chartApply').click();
+     await page.evaluate(()=>{
+       const enc=new TextEncoder();
+       for(const row of ['READY\r\n','temperature=23.1\r\n','temperature=23.8\r\n','temperature=24.6\r\n','temperature=25.2\r\n','temperature=25.1\r\n','temperature=24.3\r\n','temperature=24.2\r\n']){
+         window.__docFeed(enc.encode(row));
+       }
+     });
+     await page.waitForFunction(()=>document.querySelector('#chartStats')?.dataset.count==='7');
+     await page.locator('#addMarkerButton').click();
+     await page.locator('#markerInput').fill(lang==='ja'?'ファンの動作を確認':'Checked the fan');
+     await page.locator('[form="markerForm"][type="submit"]').click();
+     await page.waitForFunction(()=>document.querySelector('#terminal')?.textContent.includes('── '));
+     if(width===1440) await page.locator('#settingsPanel').evaluate(el=>{el.open=true;});
+   }
    // Close the temporary marker confirmation before taking documentation screenshots.
    await page.evaluate(()=>window.AppToast.show({message:''}).dismiss());
    await page.evaluate(()=>window.scrollTo(0,0));
    await page.waitForTimeout(200);
-   const data=await page.screenshot({fullPage:true,animations:'disabled'});
+   const data=await page.screenshot({fullPage:scene!=='log',animations:'disabled'});
    assert.equal(data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
    assert.equal(data.readUInt32BE(16),width);
-   assert.ok(data.readUInt32BE(20)>=850);
+   assert.ok(data.readUInt32BE(20)>=(scene==='log'?720:850));
    assert.ok(data.length>25000);
    assert.deepEqual(errors,[]);
    assert.deepEqual(outbound,[]);

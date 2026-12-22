@@ -6,7 +6,7 @@
 
 [日本語版 README](README.ja.md)
 
-**Web Serial Terminal** connects a supported browser to a serial device. Inspect incoming Text or HEX bytes, send commands, reuse local macros, and save session logs without uploading serial data to an application server. It is distributed as a single HTML file, with Japanese and English interfaces.
+**Web Serial Terminal** connects a supported browser to a serial device. Inspect incoming Text or HEX bytes, send commands, track a sensor value, and save or review session logs without uploading them. It is distributed as a single HTML file, with Japanese and English interfaces.
 
 ## Live demo
 
@@ -28,7 +28,8 @@ GitHub Pages delivers the initial HTML. After the page loads, serial communicati
 - **Readable receive logs** — Text display joins read chunks into lines. Pause follow by scrolling, search, filter to matching lines or highlight text, copy, or clear with Undo.
 - **Send preview and notes** — Preview the bytes and line ending before sending. Add timestamped markers to the displayed and saved logs without transmitting to the device.
 - **Reusable command macros** — Save up to 12 named Text/HEX commands locally, edit their framing, and run them explicitly while connected.
-- **Exportable session logs** — Save TXT or JSONL with timestamps and raw bytes. The approximate 20 MiB export-log budget stops *recording* when full, not serial communication.
+- **Session logs** — Save TXT or JSONL, then reopen an app-exported JSONL file to review RX, TX and markers without a serial connection. The approximate 20 MiB export-log budget stops *recording* when full, not serial communication.
+- **Live RX chart** — Follow one named numeric value, such as temperature or light level, next to the terminal without changing what is recorded or sent.
 - **Mobile-aware interface** — Larger touch targets, quick access to settings/device controls/macros, and software-keyboard-aware sizing. Actual USB serial availability still depends on the browser and device.
 
 ## Quick start
@@ -41,7 +42,7 @@ Open the [GitHub Pages demo](https://ttomohisa.github.io/htmlapps-web-serial-ter
 
 1. Open the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-web-serial-terminal/releases/latest).
 2. Under **Assets**, download `web-serial-terminal.html` (readable) or `web-serial-terminal-self-extract.html` (smaller, self-extracting). Each works on its own.
-3. Open the downloaded file in a browser that permits Web Serial for local files. No network connection is needed to display the terminal.
+3. Open the downloaded file in a browser. No network connection is needed to use the log viewer. Connecting to hardware requires a browser that permits Web Serial for local files.
 
 The repository also generates a readable repository-root `web-serial-terminal.html` copy during the build. Generated HTML artifacts are **not committed** to the source tree. Browser file:// permissions may differ from HTTPS; check the in-app compatibility notice.
 
@@ -70,6 +71,20 @@ On first use, select **Choose device**. If the browser already shows a previousl
 10. Save the session as **TXT** or **JSONL**. Expand **Filename** to customize the download name. **Clear** affects only the display; **Clear log** removes recorded export data after confirmation.
 11. Select **Disconnect** when finished. After unplugging, reconnect explicitly; the app never automatically reopens or transmits.
 
+### Review a saved session without the device
+
+Next to the log download buttons, select **View JSONL** and choose a `.jsonl` file exported by this app. Use **Text** or **HEX** to inspect records in file order, with UTC timestamps and separate RX, TX and marker entries. HEX shows the original saved bytes; the viewer does not join receive chunks into lines the way the live Text display does. The file is read-only: it is not transferred, changed, or replayed. You can do this with a downloaded copy of the app, offline and without Web Serial.
+
+The viewer shows 100 records per page. It accepts files up to 64 MiB and shows up to 165,000 valid records. It skips malformed or overlong lines and reports when some data isn't shown. Text and HEX previews are capped per record; the original file stays intact. TXT and other JSONL formats are not supported.
+
+[View the saved-log viewer screenshot](assets/screenshot-log-en.png)
+
+### Track one live value
+
+For example, while bringing up a temperature sensor whose serial output includes `temp:24.1` on its own line, open **Plot RX**, enter `temp`, and choose **Track**. The chart shows the most recent 120 matching samples in arrival order, with the latest, lowest, and highest values in that window. The horizontal axis is sample order, not elapsed time. Regular terminal output continues alongside it.
+
+Use one numeric field per complete received line: `name:value` or `name=value`. The name is case-sensitive; it starts with an ASCII letter or underscore and can contain up to 32 characters (ASCII letters, digits, underscores, dots or hyphens). Integers, decimals and scientific notation work within ±10¹². Text that doesn't match, transmissions, and opened files do not feed the chart. Closing the panel, clearing its readings, or starting a new connection discards the plotted values. Chart data is not saved separately.
+
 ### Common controls
 
 | Control | Behavior |
@@ -83,7 +98,7 @@ On first use, select **Choose device**. If the browser already shows a previousl
 | Clear / Undo | Hides the current terminal display; undo is available briefly |
 | Clear log | Confirms removal of in-memory records used for TXT/JSONL export |
 | EN / JA | Switch languages without interrupting the current session; the choice is remembered in this browser |
-| ? (Help) | Scroll to **App information** for the version, MIT license and build time in UTC. Close with ×, Escape, or the backdrop. |
+| ? (Help) | Expand **About this app** at the end of Help for the version, the MIT license, and the build time in UTC. Close with ×, Escape, or the backdrop. |
 
 ## GitHub Pages publishing
 
@@ -91,7 +106,7 @@ The [Deploy standalone app to GitHub Pages](.github/workflows/deploy-pages.yml) 
 
 Pull requests run [source/Node validation](.github/workflows/build-standalone.yml) and [browser tests with a mocked serial port](.github/workflows/preview.yml) for mobile, desktop and both languages.
 
-After a PR merges into `main`, a successful standalone build, regression tests and browser verification automatically create a version tag from `app.config.json` and publish a GitHub Release. The version tag must point to the verified main commit; a conflicting tag is never moved. An already published release is not overwritten. Its two HTML assets can be opened independently.
+A verified push to `main` (normally from a merged PR) automatically creates the version tag from `app.config.json` and publishes a GitHub Release after the standalone build, regression tests and browser checks pass and the Pages deployment succeeds or is skipped because Pages is not configured. A manual Pages run does not publish a Release. The version tag must point to the verified main commit; a conflicting tag is never moved. An already published release is not overwritten. Its two HTML assets can be opened independently.
 
 ## Development and build layout
 
@@ -104,7 +119,7 @@ After a PR merges into `main`, a successful standalone build, regression tests a
 ├─ examples/pico-usb-web-serial-test.py # USB CDC hardware test fixture
 ├─ examples/pico-uart-echo-test.py      # Real UART test fixture
 ├─ docs/HARDWARE_TEST_PICO.md          # Pico hardware test procedure
-├─ docs/RELEASE_VERIFICATION_V1_1_1.md # v1.1.1 checks and hardware limits
+├─ docs/RELEASE_VERIFICATION_V1_2_0.md # v1.2.0 checks and hardware limits
 ├─ tests/                              # Automated regression tests
 ├─ build-standalone.bat                # Windows build entry
 ├─ build-standalone.ps1                # Standalone builder
@@ -118,24 +133,25 @@ The build also writes `web-serial-terminal.html` to the repository root as an ex
 ## Privacy and runtime network protection
 
 - The selected serial device exchanges bytes with the browser directly. Serial RX/TX contents are not sent to an application server.
-- The hosted demo **downloads its HTML over HTTPS**. “Fully local processing” describes serial data operations after loading; it does not mean opening the site itself requires no network access.
+- The hosted demo **downloads its HTML over HTTPS**. “Fully local processing” describes serial data and file operations after loading; it does not mean opening the site itself requires no network access.
 - `connect-src 'none'` in the generated HTML's Content Security Policy blocks runtime network connections. The app contains no external runtime CDN, font, analytics, or telemetry dependency.
 - Received/transmitted session records stay in memory and are written to a local TXT/JSONL file only on explicit export. The export log has an approximate 20 MiB memory budget; the display has separate size limits.
+- Opened JSONL files and plotted readings are processed in memory, not uploaded or saved to browser storage. Viewing a file does not affect the live terminal, macros or any port.
 - Display preferences, serial settings, language, and user-created macros may be stored in the browser's localStorage. Clearing site data can remove them. No serial session log is stored there.
 
 ## Browser and hardware compatibility
 
-A **secure context** and the `navigator.serial` API are required. The app detects those conditions at runtime instead of enabling an unsupported connection button.
+Serial connections require a **secure context** and the `navigator.serial` API. The app detects those conditions at runtime instead of enabling an unsupported connection button. The saved JSONL viewer does not require this API.
 
-Desktop Chrome and Edge are the primary intended targets; the precise browser version used in the Pico USB CDC tests was not recorded. Firefox Desktop 151+ exposes Web Serial but requires installation of a browser-generated site-permission add-on to authorize access. This application's hardware regression on Firefox remains outstanding. On Android, Web Serial availability and supported transports vary; some Bluetooth RFCOMM use cases may be possible, but **general wired USB serial support is not claimed**. Browsers on iPhone/iPad and Safari environments without Web Serial cannot connect.
+Desktop Chrome and Edge are the primary intended targets; the precise browser version used in the earlier Pico USB CDC tests was not recorded. Firefox Desktop 151+ exposes Web Serial but requires installation of a browser-generated site-permission add-on to authorize access. This application's hardware regression on Firefox remains outstanding. On Android, Web Serial availability and supported transports vary; some Bluetooth RFCOMM use cases may be possible, but **general wired USB serial support is not claimed**. Browsers on iPhone/iPad and Safari environments without Web Serial cannot connect.
 
-The app was tested with a Raspberry Pi Pico through MicroPython USB CDC: Text/HEX round trips, streamed output, macros, TXT/JSONL exports, persistence, manual reconnection, and the log limit passed. USB CDC testing does **not** validate real UART baud/parity/stop-bit signaling, DTR/RTS/BREAK, or every control byte. A separate 3.3 V USB-UART adapter is needed for that.
+An earlier release was tested with a Raspberry Pi Pico through MicroPython USB CDC: Text/HEX round trips, streamed output, macros, TXT/JSONL exports, persistence, manual reconnection, and the log limit passed. USB CDC testing does **not** validate real UART baud/parity/stop-bit signaling, DTR/RTS/BREAK, or every control byte. A separate 3.3 V USB-UART adapter is needed for that.
 
-See [Pico hardware test instructions](docs/HARDWARE_TEST_PICO.md) and the [v1.1.1 verification record](docs/RELEASE_VERIFICATION_V1_1_1.md). The [v1.1.0 matrix](docs/RELEASE_VERIFICATION_V1_1.md) and older Pico hardware results describe those versions only.
+See [Pico hardware test instructions](docs/HARDWARE_TEST_PICO.md) and the [v1.2.0 verification checklist](docs/RELEASE_VERIFICATION_V1_2_0.md). The [v1.1.0 matrix](docs/RELEASE_VERIFICATION_V1_1.md) and older Pico hardware results describe those versions only.
 
 ## Limitations
 
-- This is a basic raw serial terminal, **not** an ANSI/VT100 emulator, Modbus tool, plotter, or firmware flasher.
+- This is a basic raw serial terminal, **not** an ANSI/VT100 emulator, Modbus tool, or firmware flasher. The chart is a short, single-value visual check, not a multi-channel plotter or measurement tool.
 - It works with one selected port at a time and does not automatically reconnect or transmit.
 - Device/driver/OS support determines which baud rates, line settings, USB permissions, and signal controls work.
 - USB VID/PID may be available without a friendly port name. Devices sharing identifiers may require manual selection after reattachment.

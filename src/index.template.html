@@ -897,12 +897,99 @@
     }
     .status-action:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-strong); }
     .status-action.danger { color: var(--danger); }
-    .about-meta { margin: 0; }
-    .about-meta > div { display: grid; grid-template-columns: 1fr minmax(0, 1.45fr); gap: 10px; align-items: baseline; padding: 9px 0; }
-    .about-meta > div + div { border-top: 1px solid var(--line); }
-    .about-meta dt { color: var(--muted); font-size: 12px; }
-    .about-meta dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-size: 13px; font-variant-numeric: tabular-nums; }
-    #aboutVersion { color: var(--accent); font-weight: 700; }
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--accent); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--accent); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#aboutVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
+    .about-row dd.build-time { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .chart-panel {
+      padding: 12px 14px;
+      border-top: 1px solid #33443d;
+      background: #17211d;
+      color: var(--terminal-text);
+    }
+    .chart-panel[hidden] { display: none; }
+    @media (min-width: 1040px) {
+      .monitor:has(#serialChartPanel:not([hidden])) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 31%);
+        grid-template-rows: auto auto auto 1fr auto;
+      }
+      .monitor > .terminal-tools { grid-area: 1 / 1 / 2 / -1; gap: 4px; }
+      .monitor .terminal-tools .terminal-tool { padding-inline: 6px; }
+      .monitor > .terminal-search { grid-area: 2 / 1 / 3 / -1; }
+      .monitor > .terminal-filter { grid-area: 3 / 1 / 4 / -1; }
+      .monitor > .terminal-wrap { grid-area: 4 / 1 / 5 / 2; }
+      .monitor > .composer { grid-area: 5 / 1 / 6 / -1; }
+      .monitor > .chart-panel { grid-area: 4 / 2 / 5 / 3; min-width: 0; border-top: 0; border-left: 1px solid #33443d; }
+      .chart-field { flex-basis: 105px; max-width: none; }
+    }
+    .chart-panel h2 { margin: 0 0 8px; font-size: 14px; }
+    .chart-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+    .chart-field { display: grid; flex: 1 1 140px; gap: 4px; min-width: 0; max-width: 270px; font-size: 12px; }
+    .chart-field input { width: 100%; min-height: 36px; }
+    .chart-form .terminal-tool { min-width: 64px; border-color: #52635a; }
+    .chart-hint, .chart-status { margin: 7px 0 0; color: #afc1b8; font-size: 12px; }
+    .chart-status[data-error="true"] { color: #ffb4ac; }
+    .chart-figure { margin: 9px 0 0; }
+    .chart-plot { width: 100%; height: 116px; display: block; border-left: 1px solid #52635a; border-bottom: 1px solid #52635a; }
+    .chart-plot polyline { fill: none; stroke: #82d1b8; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .chart-plot circle { fill: #b3ebdb; }
+    .chart-stats { margin: 7px 0 0; color: #d2e5dd; font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #logViewerDialog[open] { display: flex; flex-direction: column; }
+    #logViewerDialog { width: min(760px, calc(100% - 18px)); }
+    .viewer-controls { flex: 0 0 auto; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .viewer-controls p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+    .viewer-fields { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; }
+    .viewer-file-field { flex: 1 1 220px; min-width: 0; }
+    .viewer-fields label { display: block; font-size: 12px; font-weight: 650; }
+    .viewer-fields input, .viewer-fields select {
+      display: block; width: 100%; min-height: 44px; margin-top: 3px;
+      border: 1px solid var(--line-strong); border-radius: 6px;
+      background: var(--surface); color: var(--text);
+    }
+    .viewer-fields input { font-size: 13px; }
+    .viewer-fields ::file-selector-button {
+      min-height: 42px; max-width: 65%; margin-inline-end: 8px; border: 0; border-inline-end: 1px solid var(--line);
+      padding: 6px 9px; color: var(--accent); background: var(--accent-soft); cursor: pointer;
+    }
+    .viewer-fields select { padding-inline: 8px; }
+    #logViewerAlert:empty { display: none; }
+    #logViewerAlert:not(:empty) { margin: 5px 0 0; color: var(--danger); }
+    #logViewerStatus { margin: 6px 0 0; min-height: 1.5em; }
+    .viewer-pagination {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      flex: 0 0 auto; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    }
+    .viewer-pagination .button { min-height: 40px; font-size: 12px; }
+    #logViewerBody { padding: 0 16px; }
+    #logViewerBody:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .dialog-body .viewer-records { margin: 0; padding: 0; list-style: none; }
+    .viewer-record { min-width: 0; padding: 9px 0; }
+    .viewer-record + .viewer-record { border-top: 1px solid var(--line); }
+    .viewer-record[data-direction="marker"] { color: var(--accent); }
+    .viewer-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; font-size: 12px; }
+    .viewer-meta time { color: var(--muted); }
+    .viewer-payload {
+      margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext;
+      font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (max-height: 370px) {
+      #logViewerDialog { overflow: auto; }
+      #logViewerBody { min-height: min(64px, 18dvh); }
+    }
     dialog {
       width: min(640px, calc(100% - 28px));
       max-height: calc(100dvh - 28px);
@@ -1036,6 +1123,9 @@
       dialog { max-height: calc(var(--visual-viewport-height) - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
       .terminal-tool, .terminal-select, .mobile-shortcut, .status-action,
       .log-name-control summary { min-height: 44px; }
+      .chart-field input { min-height: 44px; font-size: 16px; }
+      .chart-panel .terminal-tool { min-height: 44px; }
+      .viewer-fields select { font-size: 16px; }
       .tools-group + .tools-group { border-left: 0; padding-left: 0; }
       .tools-group { gap: 2px; }
       .terminal-tools { gap: 3px 8px; }
@@ -1096,7 +1186,7 @@
       .status-line .status-spacer { flex-basis: 100%; height: 0; }
       .io-stats { margin-right: auto; }
       .status-action { min-height: 44px; }
-      #helpDialog, #macroDialog, #markerDialog {
+      #helpDialog, #macroDialog, #markerDialog, #logViewerDialog {
         width: calc(100% - 18px);
         max-height: calc(min(100dvh, var(--visual-viewport-height)) - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       }
@@ -1332,6 +1422,7 @@
               <button class="terminal-tool" id="filterTerminalButton" type="button" data-i18n="filterTerminal" aria-expanded="false" aria-controls="terminalFilter">絞り込み</button>
               <button class="terminal-tool" id="addMarkerButton" type="button" data-i18n="addMarker" disabled>目印</button>
             </div>
+            <button class="terminal-tool" id="toggleChartButton" type="button" data-i18n="chartToggle" aria-expanded="false" aria-controls="serialChartPanel">受信値をグラフ化</button>
             <span class="terminal-tool-spacer"></span>
             <span class="terminal-count" id="terminalCount">0 chars</span>
             <button class="terminal-tool" id="autoScrollButton" type="button" aria-pressed="true"><span data-i18n="autoScroll">自動スクロール</span>: <strong id="autoScrollState">ON</strong></button>
@@ -1390,6 +1481,29 @@
             <p class="composer-preview" id="sendPreview" hidden role="status"></p>
             <p class="composer-error" id="sendError" role="status"></p>
           </div>
+
+          <section class="chart-panel" id="serialChartPanel" aria-labelledby="chartTitle" hidden>
+            <h2 id="chartTitle" data-i18n="chartTitle">受信値のグラフ</h2>
+            <form id="chartForm" class="chart-form" novalidate>
+              <label class="chart-field" for="chartKey">
+                <span data-i18n="chartKey">項目名</span>
+                <input class="search-input" id="chartKey" type="text" maxlength="32" autocomplete="off"
+                       autocapitalize="off" spellcheck="false" placeholder="temp" aria-describedby="chartHint">
+              </label>
+              <button class="terminal-tool" id="chartApply" type="submit" data-i18n="chartApply">計測</button>
+              <button class="terminal-tool" id="clearChartButton" type="button" data-i18n="chartClear" disabled>クリア</button>
+            </form>
+            <p class="chart-hint" id="chartHint" data-i18n="chartHint">例: temp:24.1。改行まで受信した値だけを計測します。</p>
+            <p class="chart-status" id="chartStatus" role="status"></p>
+            <figure class="chart-figure" id="chartFigure" hidden>
+              <svg class="chart-plot" id="chartPlot" viewBox="0 0 400 116" preserveAspectRatio="none"
+                   role="img" data-i18n-aria-label="chartPlotLabel" aria-label="受信値の推移（受信順）">
+                <polyline id="chartLine" points=""/>
+                <circle id="chartLastPoint" cx="0" cy="0" r="3"/>
+              </svg>
+              <figcaption class="chart-stats" id="chartStats"></figcaption>
+            </figure>
+          </section>
         </div>
       </div>
 
@@ -1416,6 +1530,7 @@
         </details>
         <button class="status-action" id="saveTxtButton" type="button" data-i18n="saveTxt" disabled>TXTログ</button>
         <button class="status-action" id="saveJsonlButton" type="button" data-i18n="saveJsonl" disabled>JSONL</button>
+        <button class="status-action" id="openLogViewerButton" type="button" data-i18n="viewerOpen" aria-haspopup="dialog" aria-controls="logViewerDialog">JSONLを開く</button>
         <button class="status-action danger" id="clearSessionLogButton" type="button" data-i18n="clearSessionLog" disabled>ログ消去</button>
       </div>
     </section>
@@ -1493,6 +1608,38 @@
     </div>
   </dialog>
 
+  <dialog id="logViewerDialog" aria-labelledby="logViewerTitle">
+    <div class="dialog-head">
+      <h2 id="logViewerTitle" data-i18n="viewerTitle">保存した通信ログ</h2>
+      <button class="dialog-close" id="closeLogViewerButton" type="button" data-i18n-aria-label="close" aria-label="閉じる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="viewer-controls">
+      <p data-i18n="viewerHint">このアプリで保存したJSONLを表示します。機器には送信しません。</p>
+      <div class="viewer-fields">
+        <label class="viewer-file-field" for="logViewerFile">
+          <span data-i18n="viewerFile">JSONLファイル</span>
+          <input id="logViewerFile" type="file" accept=".jsonl,application/x-ndjson,application/jsonl" autofocus>
+        </label>
+        <label for="logViewerMode"><span data-i18n="displayMode">表示</span>
+          <select id="logViewerMode">
+            <option value="text">Text</option><option value="hex">HEX</option>
+          </select>
+        </label>
+      </div>
+      <p id="logViewerStatus" role="status"></p>
+      <p id="logViewerAlert" role="alert"></p>
+    </div>
+    <div class="dialog-body" id="logViewerBody" tabindex="0" data-i18n-aria-label="viewerRecords" aria-label="ログの記録">
+      <ol class="viewer-records" id="logViewerRecords"></ol>
+    </div>
+    <div class="viewer-pagination" id="logViewerPages">
+      <button class="button" id="logViewerPrev" type="button" data-i18n="previousMatch" disabled>前へ</button>
+      <button class="button" id="logViewerNext" type="button" data-i18n="nextMatch" disabled>次へ</button>
+    </div>
+  </dialog>
+
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-head">
       <h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2>
@@ -1521,6 +1668,11 @@
       </ul>
       <p data-i18n="helpNewLogFeatures">Text表示では受信した文字を改行ごとにつなぎます。「絞り込み」では行の強調表示や一致する行だけの表示ができ、「目印」で時刻付きのメモを追加できます。目印は機器へ送信されず、保存用ログにも記録されます。</p>
       <p class="dialog-note" data-i18n="helpFixed">「消去」は画面表示だけ、「ログ消去」は保存用セッションログだけを消します。再読み込みでログは失われます。必要なログは先に保存してください。上限後は「ログ消去」で記録を再開できます。DTR / RTSやBREAKは接続先への影響を確認して使用してください。</p>
+      <h3 data-i18n="helpToolsTitle">ログ閲覧と受信値グラフ</h3>
+      <ul>
+        <li data-i18n="helpViewer">「JSONLを開く」は保存したログの閲覧専用です。表示は100件ずつで、送信やライブのログ・マクロの変更は行いません。</li>
+        <li data-i18n="helpChart">「受信値をグラフ化」で項目名を入力して「計測」。たとえば temp:24.1 のような行から直近120個の値を受信順に表示します。</li>
+      </ul>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
       <p data-i18n="helpPrivacyBody">シリアル通信データの処理は端末内で完結し、このアプリから外部サーバーへ送信しません。ページをオンラインで開く場合はHTMLの取得に通信が必要です。通信ログはセッション中のメモリにだけ保持し、明示的な操作時だけ端末に書き出します。マクロと設定はブラウザ内へ保存します。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
@@ -1531,12 +1683,42 @@
         <li data-i18n="helpBusy">接続できない場合は、Arduino IDEや他のシリアルターミナルが同じポートを使用していないか確認してください。</li>
         <li data-i18n="helpPortName">ブラウザからCOM番号などの分かりやすいポート名を取得できるとは限りません。</li>
       </ul>
-      <h3 data-i18n="aboutTitle">アプリ情報</h3>
-      <dl class="about-meta">
-        <div><dt data-i18n="versionLabel">バージョン</dt><dd id="aboutVersion"></dd></div>
-        <div><dt data-i18n="licenseLabel">ライセンス</dt><dd>MIT License</dd></div>
-        <div><dt data-i18n="buildLabel">ビルド日時 (UTC)</dt><dd><time id="buildMeta"></time></dd></div>
-      </dl>
+      <details class="build-details">
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="aboutTitle">アプリ情報</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt data-i18n="versionLabel">バージョン</dt><dd id="aboutVersion">—</dd></div>
+          <div class="about-row"><dt data-i18n="licenseLabel">ライセンス</dt><dd>MIT License</dd></div>
+          <div class="about-row"><dt data-i18n="buildLabel">生成日時</dt><dd class="build-time"><time id="buildMeta"></time></dd></div>
+        </dl>
+        <details class="license-details">
+          <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+          <pre class="license-text" id="appLicenseText">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+      </details>
       <!-- APP:HELP:END -->
     </div>
   </dialog>
@@ -1585,13 +1767,44 @@
 
       const translations = {
         ja: {
+          viewerOpen: "JSONLを開く",
+          viewerTitle: "保存した通信ログ",
+          viewerHint: "このアプリで保存したJSONLを表示します。機器には送信しません。",
+          viewerFile: "JSONLファイル",
+          viewerRecords: "ログの記録",
+          viewerIdle: "JSONLファイルを選択してください。",
+          viewerLoading: "読み込み中…",
+          viewerType: "このアプリで保存した .jsonl ファイルを選択してください。",
+          viewerLimit: "サイズが64 MiBを超えています。より小さいJSONLファイルを選択してください。",
+          viewerFailed: "JSONLを読み込めませんでした。UTF-8のファイルを選択してください。",
+          viewerEmpty: "表示できる記録がありません。",
+          viewerRange: "{start}～{end}件目 / {total}件",
+          viewerSkipped: " · 読めない行または長すぎる行を{count}件スキップ",
+          viewerCapped: " · 先頭165,000件まで表示",
+          viewerPayloadTrimmed: "（表示を省略）",
+          viewerMarker: "目印",
+          chartToggle: "受信値をグラフ化",
+          chartTitle: "受信値のグラフ",
+          chartKey: "項目名",
+          chartApply: "計測",
+          chartClear: "クリア",
+          chartHint: "例: temp:24.1。改行まで受信した値だけを計測します。",
+          chartInvalid: "項目名は英字または _ で始め、半角英数字・_・.・- で32文字までです。",
+          chartWaiting: "{key} の受信を待っています。",
+          chartTracking: "{key} を計測中",
+          chartPlotLabel: "受信値の推移（受信順）",
+          chartSummary: "{count}点 · 最新 {last} · 最小 {min} · 最大 {max}",
+          helpToolsTitle: "ログ閲覧と受信値グラフ",
+          helpViewer: "「JSONLを開く」は保存したログの閲覧専用です。表示は100件ずつです。送信やライブのログ・マクロの変更は行いません。",
+          helpChart: "「受信値をグラフ化」で項目名を入力して「計測」。たとえば temp:24.1 のような行から直近120個の値を受信順に表示します。",
+          licenseTextTitle: "ライセンス全文",
           brandMeta: 'USBシリアル通信',
           connectionTitle: 'シリアル接続',
           workspaceLabel: 'シリアルターミナル',
           aboutTitle: 'アプリ情報',
           versionLabel: 'バージョン',
           licenseLabel: 'ライセンス',
-          buildLabel: 'ビルド日時 (UTC)',
+          buildLabel: '生成日時',
           customBaudLabel: 'ボーレートの自由入力',
           helpLogsTitle: '受信ログと保存',
           connectionGuideChoose: '使用するポートを一覧から選びます。',
@@ -1793,13 +2006,44 @@
           helpFixed: '「消去」は画面表示だけ、「ログ消去」は保存用セッションログだけを消します。再読み込みでログは失われます。必要なログは先に保存してください。上限後は「ログ消去」で記録を再開できます。DTR / RTSやBREAKは接続先への影響を確認して使用してください。'
         },
         en: {
+          viewerOpen: "View JSONL",
+          viewerTitle: "Saved serial log",
+          viewerHint: "Read a JSONL log saved by this app. Nothing is sent to the device.",
+          viewerFile: "JSONL file",
+          viewerRecords: "Log records",
+          viewerIdle: "Choose a JSONL file.",
+          viewerLoading: "Reading file…",
+          viewerType: "Choose a .jsonl file saved by this app.",
+          viewerLimit: "This file is over 64 MiB. Choose a smaller JSONL file.",
+          viewerFailed: "Could not read this log. Choose a UTF-8 JSONL file.",
+          viewerEmpty: "No readable log records.",
+          viewerRange: "Records {start}–{end} of {total}",
+          viewerSkipped: " · {count} invalid or oversized rows skipped",
+          viewerCapped: " · Showing up to the first 165,000 valid records",
+          viewerPayloadTrimmed: "(preview truncated)",
+          viewerMarker: "Marker",
+          chartToggle: "Plot RX",
+          chartTitle: "Live RX plot",
+          chartKey: "Field name",
+          chartApply: "Track",
+          chartClear: "Clear",
+          chartHint: "Example: temp:24.1. Only complete received lines are plotted.",
+          chartInvalid: "Start with an ASCII letter or _. Use up to 32 letters, digits, underscores, dots or hyphens.",
+          chartWaiting: "Waiting for {key} readings.",
+          chartTracking: "Tracking {key}",
+          chartPlotLabel: "Received numeric values in arrival order",
+          chartSummary: "{count} samples · Latest {last} · Min {min} · Max {max}",
+          helpToolsTitle: "Saved logs and live readings",
+          helpViewer: "View JSONL reads saved logs 100 records at a time. It sends nothing and does not change the live log or your macros.",
+          helpChart: "Open Plot RX, enter the field name and select Track. It plots the last 120 readings from lines like temp:24.1 in the order they arrived.",
+          licenseTextTitle: "Full license text",
           brandMeta: 'USB serial communication',
           connectionTitle: 'Serial connection',
           workspaceLabel: 'Serial terminal',
-          aboutTitle: 'App information',
+          aboutTitle: 'About this app',
           versionLabel: 'Version',
           licenseLabel: 'License',
-          buildLabel: 'Built (UTC)',
+          buildLabel: 'Built at',
           customBaudLabel: 'Custom baud rate',
           helpLogsTitle: 'Reading and saving logs',
           connectionGuideChoose: 'Select a port from the browser’s device list.',
@@ -2167,6 +2411,275 @@
 
       function t(key) {
         return (translations[state.language] && translations[state.language][key]) || translations.en[key] || key;
+      }
+
+      // The viewer owns its reader, previews, and page index. It never uses the
+      // serial state or its buffers. Only the current file request may publish.
+      const VIEWER_FILE_MAX = 64 * 1024 * 1024;
+      const VIEWER_LINE_MAX = 1024 * 1024;
+      const VIEWER_RECORD_MAX = 165000;
+      const VIEWER_PREVIEW_MAX = 4096;
+      const VIEWER_PAGE_SIZE = 100;
+      const logViewer = { reader: null, generation: 0, records: [], page: 0, skipped: 0, capped: false, state: 'viewerIdle', error: '' };
+
+      function previewLogRecord(line) {
+        let row;
+        try { row = JSON.parse(line); } catch { return null; }
+        if (!row || typeof row !== 'object' || Array.isArray(row) ||
+            !['rx', 'tx', 'marker'].includes(row.direction) ||
+            typeof row.text !== 'string' || typeof row.bytes !== 'string' ||
+            row.bytes.length % 2 || /[^0-9a-f]/i.test(row.bytes) ||
+            (row.direction === 'marker' && row.bytes.length !== 0) ||
+            typeof row.time !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(row.time)) return null;
+        const instant = new Date(row.time);
+        if (!Number.isFinite(instant.getTime()) || instant.toISOString() !== row.time) return null;
+        return {
+          direction: row.direction, time: row.time, text: row.text.slice(0, VIEWER_PREVIEW_MAX),
+          textTrimmed: row.text.length > VIEWER_PREVIEW_MAX,
+          // Every byte is eventually displayed as HH, plus a separator.
+          hex: row.bytes.slice(0, Math.floor((VIEWER_PREVIEW_MAX + 1) / 3) * 2),
+          hexTrimmed: row.bytes.length / 2 * 3 - 1 > VIEWER_PREVIEW_MAX
+        };
+      }
+
+      function resetLogViewer() {
+        logViewer.generation += 1;
+        if (logViewer.reader) void logViewer.reader.cancel().catch(() => {});
+        logViewer.reader = null;
+        logViewer.records = [];
+        logViewer.page = 0;
+        logViewer.skipped = 0;
+        logViewer.capped = false;
+        logViewer.state = 'viewerIdle';
+        logViewer.error = '';
+      }
+
+      function renderLogViewer({ resetScroll = false } = {}) {
+        const { records, skipped, capped, page } = logViewer;
+        const first = page * VIEWER_PAGE_SIZE;
+        const last = Math.min(records.length, first + VIEWER_PAGE_SIZE);
+        const list = $('#logViewerRecords');
+        list.start = first + 1;
+        const selectedMode = $('#logViewerMode').value;
+        const fragment = document.createDocumentFragment();
+        for (let i = first; i < last; i += 1) {
+          const row = records[i];
+          const item = document.createElement('li');
+          item.className = 'viewer-record';
+          item.dataset.direction = row.direction;
+          const meta = document.createElement('div');
+          meta.className = 'viewer-meta';
+          const direction = document.createElement('strong');
+          direction.textContent = row.direction === 'marker' ? t('viewerMarker') : row.direction.toUpperCase();
+          const time = document.createElement('time');
+          time.dateTime = row.time;
+          time.textContent = row.time.slice(0, -1).replace('T', ' ') + ' UTC';
+          meta.append(direction, time);
+          const payload = document.createElement('pre');
+          payload.className = 'viewer-payload';
+          const hex = selectedMode === 'hex' && row.direction !== 'marker';
+          payload.textContent = hex ? (row.hex.match(/../g) || []).join(' ').toUpperCase() : row.text;
+          if (hex ? row.hexTrimmed : row.textTrimmed) payload.append('\n' + t('viewerPayloadTrimmed'));
+          item.append(meta, payload);
+          fragment.append(item);
+        }
+        list.replaceChildren(fragment);
+        const number = value => new Intl.NumberFormat(state.language).format(value);
+        const message = records.length ? t('viewerRange')
+          .replace('{start}', number(first + 1)).replace('{end}', number(last)).replace('{total}', number(records.length))
+          : t(logViewer.state);
+        $('#logViewerStatus').textContent = message + (skipped ? t('viewerSkipped').replace('{count}', number(skipped)) : '') + (capped ? t('viewerCapped') : '');
+        $('#logViewerAlert').textContent = logViewer.error ? t(logViewer.error) : '';
+        $('#logViewerPrev').disabled = page === 0;
+        $('#logViewerNext').disabled = last >= records.length;
+        if (resetScroll) $('#logViewerBody').scrollTop = 0;
+      }
+
+      async function loadViewerFile(file) {
+        if (!file) return; // Dismissing the system picker keeps the current preview.
+        resetLogViewer();
+        const ticket = logViewer.generation;
+        if (!file.name.toLowerCase().endsWith('.jsonl')) {
+          logViewer.error = 'viewerType';
+          renderLogViewer({ resetScroll: true });
+          return;
+        }
+        if (file.size > VIEWER_FILE_MAX) {
+          logViewer.error = 'viewerLimit';
+          renderLogViewer({ resetScroll: true });
+          return;
+        }
+        logViewer.state = 'viewerLoading';
+        renderLogViewer({ resetScroll: true });
+        const records = [];
+        let skipped = 0;
+        let capped = false;
+        let parts = [];
+        let lineLength = 0;
+        let oversized = false;
+        const decoding = new TextDecoder('utf-8', { fatal: true });
+        let reader;
+        function appendPiece(chunk, first, last) {
+          if (first === last || oversized) return;
+          lineLength += last - first;
+          if (lineLength > VIEWER_LINE_MAX) {
+            oversized = true;
+            parts = [];
+          } else {
+            parts.push(chunk.slice(first, last));
+          }
+        }
+        function finishRow() {
+          if (oversized) {
+            skipped += 1;
+          } else {
+            const line = parts.join('').trim();
+            if (line) {
+              const entry = previewLogRecord(line);
+              if (!entry) skipped += 1;
+              else if (records.length < VIEWER_RECORD_MAX) records.push(entry);
+              else capped = true;
+            }
+          }
+          parts = [];
+          lineLength = 0;
+          oversized = false;
+        }
+        try {
+          reader = file.stream().getReader();
+          logViewer.reader = reader;
+          // Decode incrementally; never hold a second copy of an entire file.
+          // Scanning across chunk boundaries also handles final lines without LF.
+          while (!capped && ticket === logViewer.generation) {
+            const { value, done } = await reader.read();
+            if (ticket !== logViewer.generation) return;
+            const chunk = done ? decoding.decode() : decoding.decode(value, { stream: true });
+            let start = 0;
+            let newline = chunk.indexOf('\n');
+            let processed = 0;
+            while (newline !== -1 && !capped) {
+              appendPiece(chunk, start, newline);
+              finishRow();
+              start = newline + 1;
+              newline = chunk.indexOf('\n', start);
+              if (++processed % 512 === 0) {
+                // Yield to the picker and Close even in a dense all-small-row file.
+                await new Promise(resolve => setTimeout(resolve, 0));
+                if (ticket !== logViewer.generation) return;
+              }
+            }
+            if (!capped) appendPiece(chunk, start, chunk.length);
+            if (done) { if (!capped) finishRow(); break; }
+          }
+          if (ticket !== logViewer.generation) return;
+          Object.assign(logViewer, { records, skipped, capped, state: 'viewerEmpty' });
+        } catch {
+          if (ticket !== logViewer.generation) return;
+          Object.assign(logViewer, { state: 'viewerIdle', error: 'viewerFailed' });
+        } finally {
+          if (reader) {
+            void reader.cancel().catch(() => {});
+            reader.releaseLock();
+          }
+          if (ticket === logViewer.generation) logViewer.reader = null;
+        }
+        renderLogViewer({ resetScroll: true });
+      }
+
+      // Plot only complete lines observed by the already-authorized RX reader.
+      // Tracking is optional, transient, and separate from display/session state.
+      const PLOT_POINTS = 120;
+      const PLOT_LINE_MAX = 256;
+      const plot = { key: '', values: [], tail: '', dropping: false, boundary: true, frame: 0, invalid: false };
+      const plotValue = /^\s*([A-Za-z_][A-Za-z0-9_.-]{0,31})\s*[:=]\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*$/;
+      function clearRxPlot({ newConnection = false } = {}) {
+        if (newConnection) plot.boundary = true;
+        plot.values = [];
+        plot.tail = '';
+        plot.dropping = !plot.boundary;
+        renderRxPlot();
+      }
+
+      function observeRxForPlot(text) {
+        if (!text) return;
+        const boundary = /[\r\n]$/.test(text);
+        if (!plot.key || $('#serialChartPanel').hidden) { plot.boundary = boundary; return; }
+        let start = 0;
+        let updated = false;
+        const endings = /[\r\n]/g;
+        let ending;
+        while ((ending = endings.exec(text))) {
+          if (!plot.dropping && plot.tail.length + ending.index - start <= PLOT_LINE_MAX) {
+            const observation = plotValue.exec(plot.tail + text.slice(start, ending.index));
+            if (observation && observation[1] === plot.key) {
+              const number = Number(observation[2]);
+              if (Number.isFinite(number) && Math.abs(number) <= 1e12) {
+                plot.values.push(number);
+                if (plot.values.length > PLOT_POINTS) plot.values.shift();
+                updated = true;
+              }
+            }
+          }
+          plot.tail = '';
+          plot.dropping = false;
+          start = ending.index + 1;
+        }
+        if (start < text.length) {
+          if (plot.dropping || plot.tail.length + text.length - start > PLOT_LINE_MAX) {
+            plot.dropping = true;
+            plot.tail = '';
+          } else {
+            plot.tail += text.slice(start);
+          }
+        }
+        plot.boundary = boundary;
+        if (updated && !plot.frame) {
+          plot.frame = requestAnimationFrame(() => { plot.frame = 0; renderRxPlot(); });
+        }
+      }
+
+      function renderRxPlot() {
+        const values = plot.values;
+        const status = $('#chartStatus');
+        const statusText = plot.invalid ? t('chartInvalid') : plot.key
+          ? t(values.length ? 'chartTracking' : 'chartWaiting').replace('{key}', () => plot.key) : '';
+        status.dataset.error = String(plot.invalid);
+        if (status.textContent !== statusText) status.textContent = statusText;
+        $('#clearChartButton').disabled = !plot.key;
+        $('#chartFigure').hidden = !values.length;
+        const stats = $('#chartStats');
+        stats.dataset.count = String(values.length);
+        if (!values.length) {
+          $('#chartLine').setAttribute('points', '');
+          delete stats.dataset.latest;
+          delete stats.dataset.min;
+          delete stats.dataset.max;
+          stats.textContent = '';
+          return;
+        }
+        const last = values[values.length - 1];
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const gap = max - min;
+        let x;
+        let y;
+        const points = values.map((value, index) => {
+          x = values.length === 1 ? 200 : 6 + index * 388 / (values.length - 1);
+          y = gap === 0 ? 58 : 108 - ((value - min) / gap) * 100;
+          return x.toFixed(2) + ',' + y.toFixed(2);
+        });
+        $('#chartLine').setAttribute('points', points.join(' '));
+        $('#chartLastPoint').setAttribute('cx', x);
+        $('#chartLastPoint').setAttribute('cy', y);
+        stats.dataset.latest = String(last);
+        stats.dataset.min = String(min);
+        stats.dataset.max = String(max);
+        const format = number => new Intl.NumberFormat(state.language, {
+          notation: number !== 0 && (Math.abs(number) < 1e-4 || Math.abs(number) >= 1e8) ? 'scientific' : 'standard',
+          maximumSignificantDigits: 10
+        }).format(number);
+        stats.textContent = t('chartSummary').replace('{count}', format(values.length))
+          .replace('{last}', format(last)).replace('{min}', format(min)).replace('{max}', format(max));
       }
 
       const AppToast = (() => {
@@ -3303,6 +3816,7 @@
       function appendReceived(bytes, text) {
         if ((!bytes || bytes.byteLength === 0) && !text) return;
         addSessionEntry('rx', bytes || new Uint8Array(), text || '');
+        observeRxForPlot(text);
       }
 
       function applyLanguage() {
@@ -3340,6 +3854,8 @@
         updateSearchMatches();
         setPhase(state.phase);
         updateSupportState();
+        renderRxPlot();
+        if ($('#logViewerDialog').open) renderLogViewer();
       }
 
       function technicalSuffix(error) {
@@ -3493,6 +4009,7 @@
           state.unexpectedDisconnect = false;
           state.devicePhysicallyAvailable = true;
           resetOutputSignalUi();
+          clearRxPlot({ newConnection: true });
           setPhase('connected');
           startConnectionClock();
           await refreshInputSignals({ silent: true });
@@ -4229,7 +4746,7 @@
         });
       });
 
-      ['commandInput','macroNameInput','macroPayloadInput','markerInput'].forEach(id => {
+      ['commandInput','macroNameInput','macroPayloadInput','markerInput','chartKey'].forEach(id => {
         const element = $('#' + id);
         element.addEventListener('focus', () => {
           updateVisualViewport();
@@ -4288,13 +4805,89 @@
         }
       });
       $('#closeHelpButton').addEventListener('click', () => helpDialog.close());
-      helpDialog.addEventListener('close', unlockHelpBackgroundScroll);
+      helpDialog.addEventListener('close', () => {
+        if (!helpDialog.open && !logViewerDialog.open) unlockHelpBackgroundScroll();
+      });
       helpDialog.addEventListener('click', event => {
         if (event.target !== helpDialog || !event.detail) return;
         const rect = helpDialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
         if (outside) helpDialog.close();
       });
+
+      const logViewerDialog = $('#logViewerDialog');
+      $('#openLogViewerButton').addEventListener('click', () => {
+        resetLogViewer();
+        $('#logViewerFile').value = '';
+        $('#logViewerMode').value = 'text';
+        renderLogViewer({ resetScroll: true });
+        lockHelpBackgroundScroll();
+        try { logViewerDialog.showModal(); }
+        catch (error) { unlockHelpBackgroundScroll(); throw error; }
+      });
+      $('#logViewerFile').addEventListener('change', event => { void loadViewerFile(event.currentTarget.files[0]); });
+      $('#logViewerMode').addEventListener('change', () => renderLogViewer({ resetScroll: true }));
+      for (const [button, delta] of [['#logViewerPrev', -1], ['#logViewerNext', 1]]) {
+        $(button).addEventListener('click', () => {
+          logViewer.page += delta;
+          renderLogViewer({ resetScroll: true });
+          $('#logViewerBody').focus({ preventScroll: true });
+        });
+      }
+      $('#closeLogViewerButton').addEventListener('click', () => logViewerDialog.close());
+      logViewerDialog.addEventListener('close', () => {
+        if (logViewerDialog.open) return;
+        resetLogViewer();
+        $('#logViewerFile').value = '';
+        renderLogViewer({ resetScroll: true });
+        if (!helpDialog.open) unlockHelpBackgroundScroll();
+      });
+      logViewerDialog.addEventListener('click', event => {
+        if (event.target !== logViewerDialog || !event.detail) return;
+        const rect = logViewerDialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) logViewerDialog.close();
+      });
+
+      const chartToggle = $('#toggleChartButton');
+      chartToggle.addEventListener('click', () => {
+        const panel = $('#serialChartPanel');
+        panel.hidden = !panel.hidden;
+        chartToggle.setAttribute('aria-expanded', String(!panel.hidden));
+        if (panel.hidden) {
+          plot.key = '';
+          plot.invalid = false;
+          $('#chartKey').removeAttribute('aria-invalid');
+          clearRxPlot();
+        } else {
+          panel.scrollIntoView({ block: 'nearest' });
+          const input = $('#chartKey');
+          input.focus({ preventScroll: true });
+          input.select();
+        }
+      });
+      $('#chartForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = $('#chartKey');
+        const key = input.value.trim();
+        plot.invalid = !/^[A-Za-z_][A-Za-z0-9_.-]{0,31}$/.test(key);
+        if (plot.invalid) {
+          input.setAttribute('aria-invalid', 'true');
+          plot.key = '';
+          clearRxPlot();
+          input.focus();
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        plot.key = key;
+        clearRxPlot();
+      });
+      $('#chartKey').addEventListener('input', event => {
+        if (!plot.invalid) return;
+        plot.invalid = false;
+        event.currentTarget.removeAttribute('aria-invalid');
+        renderRxPlot();
+      });
+      $('#clearChartButton').addEventListener('click', () => clearRxPlot());
 
       if (navigator.serial && navigator.serial.addEventListener) {
         navigator.serial.addEventListener('connect', () => {
@@ -4344,11 +4937,12 @@
       }
       applySettingsToControls();
       renderMacros();
-      $('#footerVersion').textContent = $('#aboutVersion').textContent = 'v' + APP_CONFIG.version;
+      $('#footerVersion').textContent = 'v' + APP_CONFIG.version;
+      $('#aboutVersion').textContent = APP_CONFIG.version;
       const builtAt = BUILD_MANIFEST.generatedAtUtc;
       $('#buildMeta').dateTime = builtAt;
-      // Keep the exact build instant in datetime, with UTC seconds as readable text.
-      $('#buildMeta').textContent = builtAt.slice(0, 19).replace('T', ' ');
+      // Keep the exact build instant in datetime, with readable UTC minutes to match the sibling apps.
+      $('#buildMeta').textContent = builtAt.slice(0, 16).replace('T', ' ') + ' UTC';
       $('#terminalEmpty').hidden = false;
       updateTerminalControls();
       updateIoStats();

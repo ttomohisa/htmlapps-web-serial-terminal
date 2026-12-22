@@ -31,6 +31,12 @@ A generated HTML file is executable code. Distribute it through a trusted channe
 
 If an app uses `components/webrtc-qr-pairing.html`, treat the paired browser as an explicit data recipient. “No server upload” does not mean “data never leaves this device.” Keep the manual signaling and `iceServers: []` boundary visible in the UI/help text, and do not silently add STUN/TURN later.
 
+## Web Serial Terminal file viewer
+
+**View JSONL** reads only a file explicitly selected through the browser's file picker. It validates and bounds file size, line length and preview count; file contents are rendered as text and never treated as HTML or executed. Neither a saved log nor its filename may enter the live RX/TX stream, issue a port command, update a macro, or persist in browser storage. No file upload or replay is implemented.
+
+The live RX chart accepts a single named numeric value and keeps a bounded recent sample window in memory. It observes live RX only and is not a sending control or a data recipient. Choosing to send a command to a connected device remains a separate, explicit action.
+
 ## Input files
 
 Applications created from this template may parse untrusted local files. Implementations should:
