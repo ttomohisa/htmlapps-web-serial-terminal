@@ -2,7 +2,23 @@
 
 All notable changes to Web Serial Terminal are documented here.
 
-## Unreleased (v1.1.0)
+## Unreleased (v1.2.0)
+
+### Added
+
+- Open an app-exported JSONL log offline and without Web Serial. Review RX, TX and markers with UTC timestamps and Text/HEX previews. The viewer never replays data or changes the live session.
+- Chart one named numeric value from live RX, such as `temp:24.1`, across the most recent 120 samples. Device traffic and saved logs are unchanged.
+
+### Changed
+
+- Put connection controls first. On wide screens the settings and macros sit alongside the dark terminal instead of pushing the log and command field down the page. On phones the same panels and their keyboard-accessible shortcuts remain available.
+- Use the same header title in Japanese and English, with room for language and help at 320px. Move version information from the header to Help and the desktop footer; show the UTC build time on phones as well as desktops.
+- Group terminal tools, improve touch targets and focus, keep search focus on dismissal, and distinguish keyboard-activated dialog buttons from clicks on the backdrop. A failed keyboard submission no longer closes the macro editor.
+- Put the version, actual UTC build time and expandable MIT license under **About this app** at the end of Help.
+- Update bilingual instructions, screenshots and regression coverage. No change to serial framing, explicit connection/signaling, storage keys, export formats, or runtime dependencies.
+- Verify that the new release tag refers to the tested main commit before publishing the two standalone files. Never move an existing, conflicting tag.
+
+## 1.1.0
 
 ### Added
 

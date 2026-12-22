@@ -5,8 +5,8 @@
 - Product: Browser Kitty Web Serial Terminal
 - Japanese label: Web Serial Terminal / シリアル通信ターミナル
 - Repository: ttomohisa/htmlapps-web-serial-terminal
-- Target stable release: v1.0.0
-- Current implementation milestone: v1.1.0
+- First stable release: v1.0.0
+- Current implementation milestone: v1.2.0
 - Primary color: #16624F
 - Distribution: readable single HTML, self-extracting single HTML, and repository-root readable HTML copy
 
@@ -19,6 +19,8 @@ The product is intentionally focused on three jobs:
 1. See Text or raw HEX data received from a serial device.
 2. Send Text or raw HEX data to a serial device.
 3. Keep an in-memory session record and explicitly export it when needed.
+
+Two short analysis workflows complement the terminal: inspect an exported JSONL session without a device, or track one numeric value from live RX alongside the raw terminal.
 
 It is not intended to become a full embedded-development IDE.
 
@@ -50,12 +52,12 @@ No connection starts automatically on page load.
 - Serial communication content is never sent to a Browser Kitty server.
 - v0.6.0 keeps the session log only in memory while the page is open and bounds its estimated memory usage.
 - Language, serial connection preferences, display preferences, and send-mode preferences may be stored locally.
-- TXT / JSONL files are written only after an explicit user save action.
+- TXT / JSONL files are written only after an explicit user save action. Opened JSONL files and chart samples are not written to browser storage or sent to any recipient.
 - Runtime CSP keeps connect-src 'none'.
 
 ## 6. Browser and device constraints
 
-The application requires a browser environment that exposes navigator.serial and permits Web Serial.
+Connecting to a device requires a browser environment that exposes `navigator.serial` and permits Web Serial. The saved JSONL viewer must remain available independently of the serial capability check.
 
 The UI must feature-detect Web Serial. Unsupported browsers must show a clear explanation and keep connection actions disabled rather than failing with a generic error.
 
@@ -964,9 +966,9 @@ The language switch changes:
 
 Technical terms such as Web Serial, USB, baud rate, VID, and PID may remain technical when translation would reduce clarity.
 
-## 10. v0.9.0 non-goals
+## 10. v0.9.0 non-goals (historical)
 
-Not included yet:
+Not included in v0.9.0:
 
 - ANSI / VT100 interpretation,
 - serial plotting,
@@ -1237,7 +1239,7 @@ Potential additions to this app:
 
 Prefer separate Browser Kitty applications for:
 
-- Web Serial Plotter.
+- A full Web Serial Plotter (multiple channels, timed measurements, and advanced analysis). The v1.2.0 chart is limited to one named RX value.
 - Modbus RTU Tester.
 
 ## 14. In-app help contract
@@ -1257,6 +1259,8 @@ The header help button must explain:
 - that Clear does not erase the in-memory session log,
 - explicit TXT / JSONL save behavior and the approximate 20 MiB log budget,
 - the difference between terminal Clear and Clear log,
+- that app-exported JSONL logs can be opened locally and never replayed or merged into live data,
+- the format and sample limit for the optional one-value RX chart,
 - that macro definitions are stored only on the current device while communication stays in the browser,
 - that no connection starts automatically,
 - browser support limitations, including Firefox Desktop 151+, Android transport limitations, and unsupported iPhone / iPad environments,
@@ -1268,7 +1272,8 @@ Help must be updated in the same change whenever user-visible behavior changes.
 
 ## Mobile footer and Help metadata
 
-- Hide only the informational footer at the existing 760px mobile-shortcut breakpoint. Move the existing buildMeta span to the end of the Help scroll body, retaining its existing mobile hiding. RX/TX, connection, logging and export controls stay in the operational status row; privacy scope and hardware behavior are unchanged.
+- At widths up to 760px, hide the informational footer and desktop-only privacy badge. Keep the operational status row, RX/TX totals, logging and export controls. On every screen size, the end of Help contains the version, license, and UTC build time.
+- From v1.2.0 onward, the final **About this app** disclosure and its nested MIT license start collapsed. The build UTC remains available on phones as well as desktops.
 - Verify JA/EN desktop, breakpoint boundaries, narrow phones and short viewports, including Help final-item reachability, existing scrolling/dismissal, functional controls and repeated localization. No physical serial/camera capability is claimed from synthetic CI tests.
 
 ## 15. v1.1.0 — Terminal readability and workflow
@@ -1283,4 +1288,35 @@ Help must be updated in the same change whenever user-visible behavior changes.
 - Search, local echo, scroll-follow, Clear/Undo, and terminal memory limits remain available. New display/filter logic is for UI only: logs retain original receive bytes and session data.
 - No external runtime communication or dependency is added. Keep mobile keyboard and dialog reachability and Japanese/English labels verified.
 
-The four Japanese/English desktop/mobile README screenshots use a synthetic Web Serial port and example messages, not physical hardware. Historical v1.0.0 test evidence remains in its original release files. Current gates are in `docs/RELEASE_VERIFICATION_V1_1.md` and its Japanese counterpart.
+The four Japanese/English desktop/mobile README screenshots use a synthetic Web Serial port and example messages, not physical hardware. Historical v1.0.0 test evidence remains in its original release files. The v1.1.0 verification record is in `docs/RELEASE_VERIFICATION_V1_1.md` and its Japanese counterpart.
+
+## 16. Connection and terminal workbench (included in v1.2.0)
+
+- The header exposes one visible app-name heading in both languages, the canonical app icon, EN/JA and Help. Do not put a version badge in the header. The short desktop connection heading retains the local-processing note at its right; no mobile hero.
+- At 1040px and above, connection actions span the workspace. Native settings/control/macro disclosures occupy the left side; log controls, search/filter, received bytes and the send field occupy the right. At narrower widths the panels stack above the log. The mobile shortcuts after the composer open/focus the corresponding panels without losing entered commands.
+- The desktop footer contains the current version, MIT License and an explicit GitHub link; opening the app does not fetch that link. Help is a labelled modal with focus restoration and Close / Escape / backdrop dismissal. The last section is App information: app version, MIT License, and UTC generated by the builder. The `time` element keeps the precise manifest timestamp; the visible date/time shows UTC seconds.
+- Keep terminal and form controls usable at 320px, while a phone keyboard is open, and in short landscape viewports. An invalid macro submitted by keyboard must leave the form open and its draft intact.
+- No device is opened automatically, no output signals or bytes are sent merely by opening a panel, and the existing localStorage keys and TXT/JSONL schemas are unchanged. Generated HTML is not committed.
+- Verification scope for the workbench candidate and physical-hardware limits: [English](docs/RELEASE_VERIFICATION_V1_1_1.md) / [日本語](docs/RELEASE_VERIFICATION_V1_1_1.ja.md).
+
+## 17. v1.2.0 — Saved JSONL viewer and one-value RX chart
+
+### 17.1 Saved JSONL viewer
+
+- Open a single UTF-8 `.jsonl` file using the native file picker in **View JSONL**. The input format is this app's existing export: one JSON object per line with an ISO UTC `time`, `direction` of `rx` / `tx` / `marker`, compact hexadecimal `bytes`, and the stored `text`. Existing TXT and JSONL exports remain unchanged. Opening TXT, generic JSON, or arbitrarily shaped JSONL is not supported.
+- Preserve file order and original record boundaries, label directions, and show UTC timestamps. Text shows the saved text field; HEX shows raw bytes. Marker notes remain readable in either mode. Show at most 100 rows per page and 4,096 characters per payload preview.
+- Accept a file at most 64 MiB. Ignore blank lines; skip invalid records or overlong lines (over 1,048,576 UTF-16 code units), with a visible indication of omissions. The preview stops at 165,000 valid records. A file read or UTF-8 decoding failure is an error for the whole file. Imported filenames and fields are data, never HTML, links, commands, or port instructions.
+- The view is read-only and independent of the live console. It must work in supported HTML runtimes without Web Serial and after going offline. It cannot request a serial port, replay a file, change an open port, insert live records, overwrite a file, save browser storage, or send data over the network. Opening, cancelling, closing, and rapidly replacing a file must not leak any superseded asynchronous result into a newer view.
+
+### 17.2 One-value RX chart
+
+- The optional **Plot RX** panel tracks one case-sensitive, ASCII field name. The name matches `[A-Za-z_][A-Za-z0-9_.-]{0,31}`. The field is taken from one complete received Text line of up to 256 UTF-16 code units as `name:value` or `name=value`; the value is a finite decimal or scientific-notation number in the range −10¹² to +10¹².
+- Assemble complete lines at CR, LF or CRLF across arbitrary RX reads. An invalid, oversized, or nonmatching line produces no point. The terminal and logger retain their original bytes and existing presentation rules. TX, markers, saved-file contents, and earlier displayed history do not contribute a point.
+- Limit the series to the most recent 120 samples in arrival order. Display latest, minimum, and maximum for that window. The horizontal axis represents sample order, not elapsed time. Closing the chart, clearing its readings or starting a new connection discards the plotted values. Nothing new persists after reload; no third-party plotting code is loaded.
+
+### 17.3 Acceptance and publication
+
+- Exercise both features in JA/EN and at 320px and desktop widths using the rendered single HTML. Verify picker cancel/reopen, invalid/empty/oversized input, pagination and Text/HEX, file replacement, chart matching and line splits, disconnect/reconnect, reload, and no regression to live Text/HEX, session logs, stored preferences or macros.
+- Open both standalone HTML variants offline; viewer use without serial capability must not make a network request or request a port. Chart verification uses mocked device data unless a physical test is explicitly recorded.
+- Help ends in **About this app**, with the plain version number, an expandable embedded MIT license, and the build manifest's actual UTC timestamp. The visible time is shown to the minute; the `time` element keeps the full ISO value. Viewers can reach it and return focus at narrow and short viewports.
+- Keep release verification and hardware limitations separately in [English](docs/RELEASE_VERIFICATION_V1_2_0.md) / [日本語](docs/RELEASE_VERIFICATION_V1_2_0.ja.md). After a verified `main` push, the release job creates the version tag at that commit and publishes both standalone files; confirm the tag, files and Pages deployment independently after merge.

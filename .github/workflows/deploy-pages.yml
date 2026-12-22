@@ -170,10 +170,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
+          set -euo pipefail
           mkdir -p release-assets
           cp release-input/dist/index.html release-assets/web-serial-terminal.html
           cp release-input/dist/index.self-extract.html release-assets/web-serial-terminal-self-extract.html
-          gh release create "$RELEASE_TAG" release-assets/*.html \
+          # A failed upload can leave a tag behind. Reuse it only when it
+          # already identifies this verified main commit; never move a tag.
+          ref="refs/tags/$RELEASE_TAG"
+          refs="$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$ref" "$ref^{}")"
+          tagged_commit="$(awk -v ref="$ref" '
+            $2 == ref { direct = $1 }
+            $2 == ref "^{}" { peeled = $1 }
+            END { print peeled ? peeled : direct }
+          ' <<<"$refs")"
+          if [[ -z "$tagged_commit" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f "ref=$ref" -f "sha=$GITHUB_SHA" --silent
+          elif [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $RELEASE_TAG points to a different commit; no release was published."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            release-assets/web-serial-terminal.html release-assets/web-serial-terminal-self-extract.html \
+            --verify-tag \
             --target "$GITHUB_SHA" \
             --title "$RELEASE_TAG" \
             --generate-notes
