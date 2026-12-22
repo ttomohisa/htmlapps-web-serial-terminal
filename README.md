@@ -18,7 +18,7 @@ GitHub Pages delivers the initial HTML. After the page loads, serial communicati
 
 [View the mobile screenshot](assets/screenshot-mobile-en.png)
 
-*The screenshots use sample traffic from a mocked serial device. They are not evidence of a physical hardware test.*
+*The screenshots use sample traffic from a mocked serial device, not a physical hardware test. The MP4 recordings in `assets/` show an older interface.*
 
 ## Features
 
@@ -39,9 +39,9 @@ Open the [GitHub Pages demo](https://ttomohisa.github.io/htmlapps-web-serial-ter
 
 ### Use a standalone HTML file
 
-1. Open this repository's [Actions](https://github.com/ttomohisa/htmlapps-web-serial-terminal/actions/workflows/deploy-pages.yml) and select a successful build.
-2. Download the `standalone-html-...` build artifact and extract it.
-3. Open `dist/index.html` or `dist/index.self-extract.html` in a browser that supports Web Serial in a local-file context.
+1. Open the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-web-serial-terminal/releases/latest).
+2. Under **Assets**, download `web-serial-terminal.html` (readable) or `web-serial-terminal-self-extract.html` (smaller, self-extracting). Each works on its own.
+3. Open the downloaded file in a browser that permits Web Serial for local files. No network connection is needed to display the terminal.
 
 The repository also generates a readable repository-root `web-serial-terminal.html` copy during the build. Generated HTML artifacts are **not committed** to the source tree. Browser file:// permissions may differ from HTTPS; check the in-app compatibility notice.
 
@@ -55,6 +55,8 @@ The repository also generates a readable repository-root `web-serial-terminal.ht
 The standard build uses PowerShell. There are no third-party runtime packages to download for this application.
 
 ## Usage
+
+On first use, select **Choose device**. If the browser already shows a previously permitted device, check that it is the intended port before selecting **Connect**. On a wide screen the connection settings and macros are to the left of the receive log; the command field is directly below the log. On a phone the panels are above the log. The shortcuts below the command field take you back to them.
 
 1. Attach a USB serial device (or other serial transport supported by the browser) and choose **Choose device**.
 2. Under **Connection settings**, set baud rate, data bits, stop bits, parity, and flow control as required by the hardware. Select **Connect**.
@@ -80,8 +82,8 @@ The standard build uses PowerShell. There are no third-party runtime packages to
 | Filename | Set the TXT/JSONL download base name; the correct extension is appended |
 | Clear / Undo | Hides the current terminal display; undo is available briefly |
 | Clear log | Confirms removal of in-memory records used for TXT/JSONL export |
-| EN / JA | Switches the interface language |
-| Help | Opens the internally scrollable help dialog while locking background page scrolling |
+| EN / JA | Switch languages without interrupting the current session; the choice is remembered in this browser |
+| ? (Help) | Scroll to **App information** for the version, MIT license and build time in UTC. Close with ×, Escape, or the backdrop. |
 
 ## GitHub Pages publishing
 
@@ -89,7 +91,7 @@ The [Deploy standalone app to GitHub Pages](.github/workflows/deploy-pages.yml) 
 
 Pull requests run [source/Node validation](.github/workflows/build-standalone.yml) and [browser tests with a mocked serial port](.github/workflows/preview.yml) for mobile, desktop and both languages.
 
-After a PR merges into `main`, a successful standalone build, regression tests and browser verification automatically create a version tag from `app.config.json` and publish a GitHub Release. An existing release for the same version is skipped. The release includes readable and self-extracting standalone HTML files.
+After a PR merges into `main`, a successful standalone build, regression tests and browser verification automatically create a version tag from `app.config.json` and publish a GitHub Release. The version tag must point to the verified main commit; a conflicting tag is never moved. An already published release is not overwritten. Its two HTML assets can be opened independently.
 
 ## Development and build layout
 
@@ -102,7 +104,7 @@ After a PR merges into `main`, a successful standalone build, regression tests a
 ├─ examples/pico-usb-web-serial-test.py # USB CDC hardware test fixture
 ├─ examples/pico-uart-echo-test.py      # Real UART test fixture
 ├─ docs/HARDWARE_TEST_PICO.md          # Pico hardware test procedure
-├─ docs/RELEASE_VERIFICATION_V1_1.md # v1.1.0 checks
+├─ docs/RELEASE_VERIFICATION_V1_1_1.md # v1.1.1 checks and hardware limits
 ├─ tests/                              # Automated regression tests
 ├─ build-standalone.bat                # Windows build entry
 ├─ build-standalone.ps1                # Standalone builder
@@ -129,7 +131,7 @@ Desktop Chrome and Edge are the primary intended targets; the precise browser ve
 
 The app was tested with a Raspberry Pi Pico through MicroPython USB CDC: Text/HEX round trips, streamed output, macros, TXT/JSONL exports, persistence, manual reconnection, and the log limit passed. USB CDC testing does **not** validate real UART baud/parity/stop-bit signaling, DTR/RTS/BREAK, or every control byte. A separate 3.3 V USB-UART adapter is needed for that.
 
-See [Pico hardware test instructions](docs/HARDWARE_TEST_PICO.md) and the [v1.1.0 pre-release verification matrix](docs/RELEASE_VERIFICATION_V1_1.md). Earlier hardware results are historical evidence.
+See [Pico hardware test instructions](docs/HARDWARE_TEST_PICO.md) and the [v1.1.1 verification record](docs/RELEASE_VERIFICATION_V1_1_1.md). The [v1.1.0 matrix](docs/RELEASE_VERIFICATION_V1_1.md) and older Pico hardware results describe those versions only.
 
 ## Limitations
 
@@ -139,7 +141,7 @@ See [Pico hardware test instructions](docs/HARDWARE_TEST_PICO.md) and the [v1.1.
 - USB VID/PID may be available without a friendly port name. Devices sharing identifiers may require manual selection after reattachment.
 - The approximate 20 MiB log budget estimates memory usage, not precise JavaScript heap use. Markers added after recording stops are not exported. Save required logs before clearing.
 - The Text display normalizes CR / LF / CRLF to visual newlines. JSONL retains original incoming bytes and read boundaries. Filtering changes only the display and highlighting is capped at the first 400 matches.
-- Browser preferences and macros are not synchronized, and there is no macro import/export in v1.1.0.
+- Browser preferences and macros are not synchronized, and macros cannot be imported or exported.
 
 ## Dependencies
 

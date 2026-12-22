@@ -7,20 +7,20 @@ import {createHash} from 'node:crypto';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const file=p=>readFileSync(join(root,p));
 const string=p=>file(p).toString('utf8');
-test('v1 metadata, HTML, and icon',()=>{
- const config=JSON.parse(string('app.config.json'));
+const config=JSON.parse(string('app.config.json'));
+test('metadata, HTML, and icon',()=>{
  const html=string('src/index.template.html');
  const icon=string('assets/favicon.svg');
- assert.equal(config.version,'1.1.0');
+ assert.match(config.version,/^\d+\.\d+\.\d+$/);
  assert.equal(config.build.blockRuntimeNetwork,true);
- assert.match(html,/id="versionBadge">v1\.1\.0<\/span>/);
+ assert.match(html,/id="aboutVersion"/);
  assert.match(html,/connect-src\s+'none'/);
  assert.match(icon,/viewBox="0 0 64 64"/);
  assert.match(icon,/rx="16"/);
  assert.match(icon,/#16624f/i);
  assert.equal([...html.matchAll(/__APP_ICON_DATA_URI__/g)].length,2);
  assert.match(html,/\.composer \.send-mode \{ grid-column: 1; grid-row: 2; \}/);
- assert.match(string('APP_SPEC.md'),/Current implementation milestone: v1\.1\.0/);
+ assert.ok(string('APP_SPEC.md').includes('v'+config.version));
  const inline=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
  assert.doesNotThrow(()=>new Function(inline));
  const keys=[...new Set([
@@ -33,6 +33,19 @@ test('v1 metadata, HTML, and icon',()=>{
  for(const [lang,source] of [['JA',ja],['EN',en]]){
   const absent=keys.filter(k=>!source.includes(k+':'));
   assert.deepEqual(absent,[],lang+' translation coverage');
+ }
+});
+test('release files agree with the build metadata and readable payload',()=>{
+ const manifest=JSON.parse(string('dist/dependency-manifest.json'));
+ const encoded=JSON.parse(string('dist/self-extract-manifest.json'));
+ const readable=file(config.build.output),compressed=file(config.build.selfExtract.output);
+ assert.equal(manifest.app.version,config.version);
+ assert.ok(Number.isFinite(Date.parse(manifest.generatedAtUtc)));
+ assert.ok(readable.includes(manifest.generatedAtUtc),'visible UTC comes from the build manifest');
+ assert.deepEqual(file(config.slug+'.html'),readable);
+ for(const [artifact,entry] of [[readable,encoded.source],[compressed,encoded.output]]){
+   assert.equal(artifact.length,entry.bytes);
+   assert.equal(createHash('sha256').update(artifact).digest('hex'),entry.sha256);
  }
 });
 test('four distinct real screenshot assets',()=>{
@@ -58,13 +71,12 @@ test('bilingual docs describe actual generated output and screenshot variants',(
  assert.match(ja,/assets\/screenshot\.png/);
  assert.match(ja,/assets\/screenshot-mobile\.png/);
  for(const s of [en,ja]){
-  for(const term of ['dist/index.html','dist/index.self-extract.html','web-serial-terminal.html','v1.1.0']){
-    if(term==='v1.1.0') assert.match(s,/1\.1\.0/);
-    else assert.ok(s.includes(term));
+  for(const term of [config.build.output,config.build.selfExtract.output,config.slug+'.html',config.version]){
+    assert.ok(s.includes(term),term);
   }
   assert.doesNotMatch(s,/Single HTML App Template|スターター作業領域/);
  }
- assert.match(string('README-FIRST.txt'),/Web Serial Terminal v1\.1\.0/);
+ assert.ok(string('README-FIRST.txt').includes(config.name+' v'+config.version));
  assert.match(string('THIRD_PARTY_NOTICES.md'),/No bundled third-party runtime/i);
 });
 
@@ -74,19 +86,19 @@ test('main-only release job publishes versioned standalone artifacts',()=>{
  assert.match(workflow,/contents:\s*write/);
  assert.match(workflow,/node -p "require\('\.\/app\.config\.json'\)\.version"/);
  assert.match(workflow,/gh release create/);
+ assert.match(workflow,/--verify-tag/);
  assert.match(workflow,/--generate-notes/);
  assert.match(workflow,/web-serial-terminal-self-extract\.html/);
  assert.match(workflow,/releases\/tags\/\$tag/);
 });
 
-test('v1.1 release docs, screenshot disclosure and editable exports',()=>{
+test('release verification documentation, screenshot disclosure and editable exports',()=>{
  const en=string('README.md'),ja=string('README.ja.md'),html=string('src/index.template.html');
  for(const doc of [en,ja]) {
-  assert.match(doc,/RELEASE_VERIFICATION_V1_1/);
+  const reports=[...doc.matchAll(/\]\((docs\/[^)]+VERIFICATION[^)]+[.]md)\)/gi)].map(match=>match[1]);
+  assert.ok(reports.length>0,'README links to a verification report');
+  for(const report of reports)assert.ok(string(report).trim().length>0,report);
   assert.match(doc,/mocked serial|模擬シリアル/);
- }
- for(const file of ['docs/RELEASE_VERIFICATION_V1_1.ja.md','docs/RELEASE_VERIFICATION_V1_1.md']) {
-  assert.match(string(file),/v1\.1\.0/);
  }
  assert.match(html,/id="logNameInput"/);
  assert.match(html,/function normalizeLogBaseFilename\(/);

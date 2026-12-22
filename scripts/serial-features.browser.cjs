@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
+const verifyLifecycle=require('./serial-lifecycle.browser.cjs');
 
 async function verify(browser,width,language) {
   const context=await browser.newContext({
@@ -71,6 +72,19 @@ async function verify(browser,width,language) {
     await page.waitForFunction(()=>document.querySelector('#terminal mark')?.textContent==='ERROR');
     assert.equal(await page.locator('#terminal mark').count(),1);
     await page.locator('#searchTerminalButton').click();
+    if(width>=1040){
+      await page.locator('#settingsPanel').evaluate(el=>{el.open=true;});
+      const panels=await page.evaluate(()=>{
+        const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,right:r.right,width:r.width};};
+        return {sidebar:rect('.instrument-settings'),monitor:rect('.monitor'),rows:['.terminal-tools','#terminalFilter','#terminalSearch','.terminal-wrap','.composer'].map(rect)};
+      });
+      const {sidebar,monitor,rows}=panels;
+      assert.ok(monitor.x>=sidebar.right-1 && monitor.width>sidebar.width,'log is the larger right-hand pane');
+      for(const row of rows){
+        assert.ok(Math.abs(row.x-monitor.x)<=1 && Math.abs(row.right-monitor.right)<=1,
+          'toolbar, search, filter, terminal and send form must remain in the monitor column: '+JSON.stringify(panels));
+      }
+    }
     await page.locator('#terminalSearchInput').fill('ERROR');
     await page.waitForFunction(()=>window.getSelection()?.toString()==='ERROR');
     await page.evaluate(()=>window.__serialFeed([73,78,70,79,10]));
@@ -97,7 +111,17 @@ async function verify(browser,width,language) {
       });
       assert.ok(inside,'marker dialog fits 320px viewport');
     }
-    await page.locator('#markerForm').evaluate(form=>form.requestSubmit());
+    const submit=page.locator('button[type="submit"][form="markerForm"]');
+    const actionBounds=await page.locator('#markerDialog').evaluate(el=>{
+      const d=el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll('.dialog-actions button')).every(b=>{
+        const r=b.getBoundingClientRect();
+        return r.x>=Math.max(d.x,0) && r.right<=Math.min(d.right,innerWidth)+1 &&
+          r.top>=Math.max(d.y,0) && r.bottom<=Math.min(d.bottom,innerHeight)+1;
+      });
+    });
+    assert.ok(actionBounds,'both marker actions fit, including short landscape');
+    await submit.click();
     await page.waitForFunction(()=>document.querySelector('#terminal').textContent.includes('Checked the LED'));
     await page.locator('#logNameControl summary').click();
     await page.locator('#logNameInput').fill('report/error:log');
@@ -154,5 +178,10 @@ async function verify(browser,width,language) {
     await verify(browser,1360,'ja');
     await verify(browser,320,'en');
     await verify(browser,393,'ja');
+    for(const file of ['index.html','index.self-extract.html']) {
+      const url=pathToFileURL(path.resolve(__dirname,'../dist',file)).href;
+      await verifyLifecycle(browser,url);
+      await verifyLifecycle(browser,url,true);
+    }
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

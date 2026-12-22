@@ -2,7 +2,15 @@
 
 All notable changes to Web Serial Terminal are documented here.
 
-## Unreleased (v1.1.0)
+## Unreleased (v1.1.1)
+
+- Put connection controls first. On wide screens the settings and macros sit alongside the dark terminal instead of pushing the log and command field down the page. On phones the same panels and their keyboard-accessible shortcuts remain available.
+- Use the same header title in Japanese and English, with room for language and help at 320px. Move version information from the header to Help and the desktop footer; show the UTC build time on phones as well as desktops.
+- Group terminal tools, improve touch targets and focus, keep search focus on dismissal, and distinguish keyboard-activated dialog buttons from clicks on the backdrop. A failed keyboard submission no longer closes the macro editor.
+- Update bilingual instructions, screenshots and regression coverage. No change to serial framing, explicit connection/signaling, storage keys, export formats, or runtime dependencies.
+- Verify that the new release tag refers to the tested main commit before publishing the two standalone files. Never move an existing, conflicting tag.
+
+## 1.1.0
 
 ### Added
 

@@ -18,7 +18,7 @@ GitHub Pagesは最初のHTMLを配信します。読み込み後のシリアル�
 
 [スマートフォン画面を確認](assets/screenshot-mobile.png)
 
-※ 画面画像は模擬シリアル機器のサンプルデータを使って撮影しています。実機での動作を示すものではありません。
+※ スクリーンショットは模擬シリアル機器のサンプルデータで、実機試験を示すものではありません。`assets/` に残しているMP4は旧版の操作例です。
 
 ## 主な機能
 
@@ -39,9 +39,9 @@ GitHub Pagesは最初のHTMLを配信します。読み込み後のシリアル�
 
 ### 単一HTMLをダウンロードして使う
 
-1. このリポジトリの[GitHub Actions](https://github.com/ttomohisa/htmlapps-web-serial-terminal/actions/workflows/deploy-pages.yml)から、成功した実行を開きます。
-2. `standalone-html-...` というArtifactをダウンロードし、ZIPを展開します。
-3. `dist/index.html` または `dist/index.self-extract.html` を、ローカルファイルでのWeb Serialを利用できるブラウザで開きます。
+1. [最新のGitHub Release](https://github.com/ttomohisa/htmlapps-web-serial-terminal/releases/latest)を開きます。
+2. **Assets** から `web-serial-terminal.html`（通常版）か `web-serial-terminal-self-extract.html`（小さい自己展開版）のどちらかをダウンロードします。
+3. ローカルHTMLでWeb Serialを使えるブラウザで開きます。ターミナルの表示にネット接続は必要ありません。
 
 ビルド時にはリポジトリ直下にも `web-serial-terminal.html` が生成されます。**生成HTMLはソースリポジトリへコミットしていません**。なお、`file://` から開いたときの権限はHTTPSと異なる場合があり、アプリ内の対応判定で確認してください。
 
@@ -55,6 +55,8 @@ GitHub Pagesは最初のHTMLを配信します。読み込み後のシリアル�
 標準ビルドにはPowerShellを使います。このアプリにはダウンロードが必要なサードパーティの実行時ライブラリはありません。
 
 ## 使い方
+
+初回は「機器を選択」から始めます。許可済みの機器が表示されていれば、対象を確認して「接続」を押します。広い画面では受信ログの左に通信設定とマクロ、ログのすぐ下に送信欄があります。スマホでは設定がログの上に並びます。送信欄の下にあるショートカットからも設定に戻れます。
 
 1. USBシリアル機器などを接続し、「**機器を選択**」からポートを選びます。
 2. 「**通信設定**」でBaud rate、Data bits、Stop bits、Parity、Flow controlを機器に合わせ、「**接続**」を押します。
@@ -80,8 +82,8 @@ GitHub Pagesは最初のHTMLを配信します。読み込み後のシリアル�
 | ファイル名 | TXT / JSONLの保存名を変更。拡張子は保存形式に合わせて付く |
 | 消去 / 元に戻す | ターミナルの表示だけを消去。一定時間はUndo可能 |
 | ログ消去 | 保存用のセッションログだけを確認後に削除 |
-| EN / JA | 日本語・英語を切り替える |
-| 使い方と注意事項 | 背後のページは固定し、ダイアログ内だけスクロールできる |
+| EN / JA | 接続したまま日本語・英語を切り替える。選んだ言語はこのブラウザに保存 |
+| ？（使い方と注意事項） | 末尾の「アプリ情報」でバージョン、MITライセンス、ビルド日時（UTC）を確認。×、Esc、または外側を押すと閉じる |
 
 ## GitHub Pagesへの公開
 
@@ -89,7 +91,7 @@ GitHub Pagesは最初のHTMLを配信します。読み込み後のシリアル�
 
 Pull Request時の静的・Node検証は [Validate standalone HTML](.github/workflows/build-standalone.yml)、日英・スマホ・模擬ポートのブラウザ検証は [Deploy PR preview](.github/workflows/preview.yml) で行います。
 
-PRのマージによって `main` が更新され、単一HTMLのビルド・回帰テスト・ブラウザ検証が成功すると、`app.config.json` のバージョンに対応するタグとGitHub Releaseを自動作成します。同じバージョンのReleaseがすでにある場合は再作成しません。Releaseには通常版と自己展開版の単一HTMLが添付されます。
+PRのマージによって `main` が更新され、単一HTMLのビルド・回帰テスト・ブラウザ検証が成功すると、`app.config.json` のバージョンに対応するタグとGitHub Releaseを自動作成します。タグは検証したmainのコミットを指し、同名タグが別のコミットを指す場合は付け替えません。公開済みReleaseは上書きせず、配布する通常版・自己展開版のHTMLはそれぞれ単独で使えます。
 
 ## 開発とビルドの構成
 
@@ -102,7 +104,7 @@ PRのマージによって `main` が更新され、単一HTMLのビルド・回
 ├─ examples/pico-usb-web-serial-test.py # Pico USB CDCテスト
 ├─ examples/pico-uart-echo-test.py      # Pico実UARTテスト
 ├─ docs/HARDWARE_TEST_PICO.ja.md       # Pico実機確認手順
-├─ docs/RELEASE_VERIFICATION_V1_1.ja.md # v1.1.0の確認表
+├─ docs/RELEASE_VERIFICATION_V1_1_1.ja.md # v1.1.1の検証と実機での未確認項目
 ├─ tests/                              # 自動回帰テスト
 ├─ build-standalone.bat                # Windows用ビルド
 ├─ build-standalone.ps1                # 単一HTML生成処理
@@ -129,7 +131,7 @@ PRのマージによって `main` が更新され、単一HTMLのビルド・回
 
 Raspberry Pi PicoのMicroPython USB CDCでは、Text / HEX送受信、大量受信、マクロ、ログ、永続化、USB抜去・明示的な再接続、約20 MiBログ上限の実機テストに合格しました。ただしUSB CDCだけでは、実UARTのBaud rate / parity / stop bits、DTR/RTS/BREAK、すべての制御バイトの正確さを検証できません。これらの確認には3.3 V USB-UARTアダプタが必要です。
 
-[実機テスト手順](docs/HARDWARE_TEST_PICO.ja.md)と[v1.1.0リリース前確認表](docs/RELEASE_VERIFICATION_V1_1.ja.md)に、確認結果と未検証項目を記載しています。以前の実機結果は旧版の検証記録です。
+[実機テスト手順](docs/HARDWARE_TEST_PICO.ja.md)と[v1.1.1の検証記録](docs/RELEASE_VERIFICATION_V1_1_1.ja.md)を参照してください。[v1.1.0の確認表](docs/RELEASE_VERIFICATION_V1_1.ja.md)と旧版のPico実機結果は、それぞれの版の記録です。
 
 ## 制限事項
 
@@ -139,7 +141,7 @@ Raspberry Pi PicoのMicroPython USB CDCでは、Text / HEX送受信、大量受�
 - 機器名やCOM番号を取得できない場合があります。同じVID/PIDの機器が複数あれば、再接続時に選び直す必要があります。
 - 約20 MiBのログ上限はJavaScriptヒープの実測値ではなく概算です。上限後の目印は保存用ログに入りません。ログを消す前に必要なファイルを保存してください。
 - Text表示のCR / LF / CRLFは画面上で改行に正規化します。保存用JSONLは受信したバイト列と読み込み単位を保持します。絞り込みは表示のみを変更し、強調表示は最初の400件までです。
-- 設定・マクロの端末間同期と、マクロのインポート / エクスポートはv1.1.0には含みません。
+- 設定・マクロの端末間同期、およびマクロのインポート / エクスポートには対応していません。
 
 ## 使用ライブラリ
 
