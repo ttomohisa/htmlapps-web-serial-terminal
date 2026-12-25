@@ -8,7 +8,8 @@ import vm from 'node:vm';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(resolve(root, 'src/index.template.html'), 'utf8');
 const config = JSON.parse(readFileSync(resolve(root, 'app.config.json'), 'utf8'));
-const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+const script = scripts.join('\n');
 
 function exactSource(from, to) {
   const start = script.indexOf(from);
@@ -20,7 +21,11 @@ function exactSource(from, to) {
 test('release metadata and source JavaScript parse', () => {
   assert.match(config.version, /^\d+\.\d+\.\d+$/);
   assert.match(html, /id="aboutVersion"/);
-  assert.doesNotThrow(() => new Function(script));
+  assert.ok(scripts.length >= 2, 'app and app information scripts');
+  for (const [i, source] of scripts.entries()) {
+    assert.ok(source.trim(), 'nonempty inline script');
+    assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.template.inline-' + i + '.js' }));
+  }
 });
 
 test('help dialog scroll lock restores saved scroll position, including repeated calls', () => {

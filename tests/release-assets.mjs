@@ -1,4 +1,5 @@
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
@@ -21,8 +22,12 @@ test('metadata, HTML, and icon',()=>{
  assert.equal([...html.matchAll(/__APP_ICON_DATA_URI__/g)].length,2);
  assert.match(html,/\.composer \.send-mode \{ grid-column: 1; grid-row: 2; \}/);
  assert.ok(string('APP_SPEC.md').includes('v'+config.version));
- const inline=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
- assert.doesNotThrow(()=>new Function(inline));
+ const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+ assert.ok(scripts.length >= 2, 'app and app information scripts');
+ for (const [i, source] of scripts.entries()) {
+   assert.ok(source.trim(), 'nonempty inline script');
+   assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.template.inline-' + i + '.js' }));
+ }
  const keys=[...new Set([
   ...[...html.matchAll(/data-i18n(?:-(?:title|aria-label|placeholder))?="([^"]+)"/g)].map(m=>m[1]),
   ...[...inline.matchAll(/\bt\('([^']+)'\)/g)].map(m=>m[1])
