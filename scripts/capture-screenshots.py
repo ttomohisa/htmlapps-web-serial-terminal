@@ -36,9 +36,9 @@ def capture(browser, url: str, lang: str, mobile: bool, filename: str) -> None:
     try:
         page = context.new_page()
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        page.locator("#versionBadge").wait_for(timeout=20000)
+        page.locator("#footerVersion").wait_for(state="attached", timeout=20000)
         page.wait_for_function(
-            "(expected) => document.querySelector('#versionBadge')?.textContent.trim() === expected",
+            "(expected) => document.querySelector('#footerVersion')?.textContent.trim() === expected && 'v' + document.querySelector('#aboutVersion')?.textContent.trim() === expected",
             arg=f"v{APP_VERSION}",
             timeout=20000,
         )
