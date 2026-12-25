@@ -4,6 +4,9 @@ All notable changes to Web Serial Terminal are documented here.
 
 ## Unreleased (v1.2.0)
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ### Added
 
 - Open an app-exported JSONL log offline and without Web Serial. Review RX, TX and markers with UTC timestamps and Text/HEX previews. The viewer never replays data or changes the live session.

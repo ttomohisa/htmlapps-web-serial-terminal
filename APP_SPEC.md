@@ -1272,7 +1272,7 @@ Help must be updated in the same change whenever user-visible behavior changes.
 
 ## Mobile footer and Help metadata
 
-- At widths up to 760px, hide the informational footer and desktop-only privacy badge. Keep the operational status row, RX/TX totals, logging and export controls. On every screen size, the end of Help contains the version, license, and UTC build time.
+- At widths up to 820px, hide the informational footer and desktop-only privacy badge. Keep the operational status row, RX/TX totals, logging and export controls. On every screen size, the end of Help contains the version, license, and UTC build time.
 - From v1.2.0 onward, the final **About this app** disclosure and its nested MIT license start collapsed. The build UTC remains available on phones as well as desktops.
 - Verify JA/EN desktop, breakpoint boundaries, narrow phones and short viewports, including Help final-item reachability, existing scrolling/dismissal, functional controls and repeated localization. No physical serial/camera capability is claimed from synthetic CI tests.
 
@@ -1320,3 +1320,11 @@ The four Japanese/English desktop/mobile README screenshots use a synthetic Web 
 - Open both standalone HTML variants offline; viewer use without serial capability must not make a network request or request a port. Chart verification uses mocked device data unless a physical test is explicitly recorded.
 - Help ends in **About this app**, with the plain version number, an expandable embedded MIT license, and the build manifest's actual UTC timestamp. The visible time is shown to the minute; the `time` element keeps the full ISO value. Viewers can reach it and return focus at narrow and short viewports.
 - Keep release verification and hardware limitations separately in [English](docs/RELEASE_VERIFICATION_V1_2_0.md) / [日本語](docs/RELEASE_VERIFICATION_V1_2_0.ja.md). After a verified `main` push, the release job creates the version tag at that commit and publishes both standalone files; confirm the tag, files and Pages deployment independently after merge.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

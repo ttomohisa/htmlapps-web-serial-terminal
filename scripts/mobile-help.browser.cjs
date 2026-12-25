@@ -68,7 +68,7 @@ async function verify(browser,file,language,width,height) {
     assert.equal(await loc('.privacy-note').isVisible(),width>760);
     assert.equal((await loc('[data-i18n="privacyBadge"]').textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
     if(width>760)await inside(loc('.privacy-note'),width,height,false);
-    assert.equal(await loc('body > footer').isVisible(),width>760);
+    assert.equal(await loc('body > footer').isVisible(),width>820);
     await loc('#settingsPanel > summary').click();
     const settingsBounds=await loc('#settingsPanel').evaluate(panel=>{
       const p=panel.getBoundingClientRect();
