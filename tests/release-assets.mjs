@@ -23,6 +23,7 @@ test('metadata, HTML, and icon',()=>{
  assert.match(html,/\.composer \.send-mode \{ grid-column: 1; grid-row: 2; \}/);
  assert.ok(string('APP_SPEC.md').includes('v'+config.version));
  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+ const inline = scripts.join('\n');
  assert.ok(scripts.length >= 2, 'app and app information scripts');
  for (const [i, source] of scripts.entries()) {
    assert.ok(source.trim(), 'nonempty inline script');
