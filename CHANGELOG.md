@@ -2,6 +2,10 @@
 
 All notable changes to Web Serial Terminal are documented here.
 
+## 1.2.1 - 2026-12-27
+
+- The receive terminal is a named region for easier navigation with assistive technology.
+
 ## Unreleased (v1.2.0)
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
