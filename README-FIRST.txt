@@ -1,4 +1,4 @@
-Web Serial Terminal v1.2.0
+Web Serial Terminal v1.2.1
 ==========================
 
 Browser Kitty's browser-only serial terminal: Text/HEX, command macros, local logs and a live chart for one named RX value.
@@ -22,3 +22,7 @@ English verification: docs/RELEASE_VERIFICATION_V1_2_0.md
 Historical v1.0.0 record: docs/RELEASE_VERIFICATION.ja.md
 
 Download the ready-to-use HTML from https://github.com/ttomohisa/htmlapps-web-serial-terminal/releases/latest
+
+v1.2.1
+The receive terminal is a named region for easier navigation with assistive technology.
+受信ターミナルを名前付きの領域にし、支援技術から直接移動できるようにしました。
