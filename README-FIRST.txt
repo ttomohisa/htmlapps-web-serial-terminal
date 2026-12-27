@@ -1,4 +1,4 @@
-Web Serial Terminal v1.2.1
+Web Serial Terminal v1.2.2
 ==========================
 
 Browser Kitty's browser-only serial terminal: Text/HEX, command macros, local logs and a live chart for one named RX value.
@@ -26,3 +26,7 @@ Download the ready-to-use HTML from https://github.com/ttomohisa/htmlapps-web-se
 v1.2.1
 The receive terminal is a named region for easier navigation with assistive technology.
 受信ターミナルを名前付きの領域にし、支援技術から直接移動できるようにしました。
+
+v1.2.2
+Saving keeps macros added in other tabs. If the macro being edited was changed or deleted elsewhere, the editor keeps your input and stops the update.
+別のタブから追加したマクロも残して保存します。編集中のマクロがほかのタブで変更または削除された場合は、入力内容を残して上書きを止めます。
