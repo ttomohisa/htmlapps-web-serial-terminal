@@ -1984,7 +1984,8 @@ SOFTWARE.</pre>
           macroNameRequired: '名前を入力してください。',
           macroPayloadRequired: '送信内容を入力してください。',
           macroInvalidHex: '送信内容をHEXのbyte列として読み取れません。',
-          macroStorageFailed: 'マクロをこの端末へ保存できませんでした。',
+          macroChanged: '別のタブでマクロが変わりました。編集を閉じ、一覧で内容を確認してください。',
+        macroStorageFailed: 'マクロをこの端末へ保存できませんでした。',
           macroSaved: 'マクロを保存しました。',
           macroDeleted: 'マクロを削除しました。',
           macroDeleteConfirm: 'このマクロを削除しますか？ この操作は元に戻せません。',
@@ -2223,7 +2224,8 @@ SOFTWARE.</pre>
           macroNameRequired: 'Enter a macro name.',
           macroPayloadRequired: 'Enter a payload.',
           macroInvalidHex: 'The payload could not be parsed as HEX bytes.',
-          macroStorageFailed: 'Could not save macros on this device.',
+          macroChanged: 'This macro changed in another tab. Close the editor and check the updated list.',
+        macroStorageFailed: 'Could not save macros on this device.',
           macroSaved: 'Macro saved.',
           macroDeleted: 'Macro deleted.',
           macroDeleteConfirm: 'Delete this macro? This cannot be undone.',
@@ -2381,6 +2383,7 @@ SOFTWARE.</pre>
         commandDraft: '',
         macros: [],
         editingMacroId: null,
+        originalMacro: null,
         macroSending: false,
         txBusy: false,
         commandInputRevision: 0,
@@ -2464,12 +2467,10 @@ SOFTWARE.</pre>
         return 'macro-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
       }
 
-      function readMacros() {
-        const raw = readStorage(APP_CONFIG.slug + ':command-macros');
-        if (!raw) return [];
+      function readMacros(strict = false) {
         try {
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
+          const parsed = JSON.parse(localStorage.getItem(APP_CONFIG.slug + ':command-macros') ?? '[]');
+          if (!Array.isArray(parsed)) throw new Error('Invalid macros');
           const macros = [];
           for (const item of parsed) {
             if (macros.length >= MACRO_LIMIT) break;
@@ -2488,10 +2489,29 @@ SOFTWARE.</pre>
               lineEnding: mode === 'hex' ? 'none' : lineEnding
             });
           }
+          if (strict && (parsed.length !== macros.length || new Set(macros.map(m => m.id)).size !== macros.length)) return null;
           return macros;
         } catch {
-          return [];
+          return strict ? null : [];
         }
+      }
+
+      function latestMacrosForEdit() {
+        const latest = readMacros(true);
+        if (!latest) {
+          $('#macroFormError').textContent = t('macroStorageFailed');
+          return null;
+        }
+        if (state.editingMacroId) {
+          const current = latest.find(item => item.id === state.editingMacroId);
+          if (JSON.stringify(current) !== JSON.stringify(state.originalMacro)) {
+            state.macros = latest;
+            renderMacros();
+            $('#macroFormError').textContent = t('macroChanged');
+            return null;
+          }
+        }
+        return latest;
       }
 
       function persistMacroCollection(macros) {
@@ -3100,6 +3120,7 @@ SOFTWARE.</pre>
         }
 
         state.editingMacroId = macro ? macro.id : null;
+        state.originalMacro = macro;
         $('#macroNameInput').value = macro ? macro.name : '';
         $('#macroPayloadInput').value = macro ? macro.payload : '';
         $('#macroModeSelect').value = macro ? macro.mode : 'text';
@@ -3134,7 +3155,8 @@ SOFTWARE.</pre>
           return;
         }
 
-        const next = state.macros.slice();
+        const next = latestMacrosForEdit();
+        if (!next) return;
         if (state.editingMacroId) {
           const index = next.findIndex(item => item.id === state.editingMacroId);
           if (index < 0) return;
@@ -3161,7 +3183,9 @@ SOFTWARE.</pre>
       function deleteEditingMacro() {
         if (!state.editingMacroId) return;
         if (!window.confirm(t('macroDeleteConfirm'))) return;
-        const next = state.macros.filter(item => item.id !== state.editingMacroId);
+        const latest = latestMacrosForEdit();
+        if (!latest) return;
+        const next = latest.filter(item => item.id !== state.editingMacroId);
         if (!persistMacroCollection(next)) {
           $('#macroFormError').textContent = t('macroStorageFailed');
           return;

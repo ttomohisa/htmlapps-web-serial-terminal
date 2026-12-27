@@ -2,6 +2,10 @@
 
 All notable changes to Web Serial Terminal are documented here.
 
+## 1.2.2 - 2026-12-28
+
+- Saving keeps macros added in other tabs. If the macro being edited was changed or deleted elsewhere, the editor keeps your input and stops the update.
+
 ## 1.2.1 - 2026-12-27
 
 - The receive terminal is a named region for easier navigation with assistive technology.

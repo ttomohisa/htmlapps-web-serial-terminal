@@ -6,7 +6,7 @@
 - Japanese label: Web Serial Terminal / シリアル通信ターミナル
 - Repository: ttomohisa/htmlapps-web-serial-terminal
 - First stable release: v1.0.0
-- Current implementation milestone: v1.2.1
+- Current implementation milestone: v1.2.2
 - Primary color: #16624F
 - Distribution: readable single HTML, self-extracting single HTML, and repository-root readable HTML copy
 
@@ -1332,3 +1332,7 @@ The four Japanese/English desktop/mobile README screenshots use a synthetic Web 
 ## v1.2.1 — Interaction requirements
 
 The receive terminal is a named region for easier navigation with assistive technology.
+
+## v1.2.2 — Interaction requirements
+
+Saving keeps macros added in other tabs. If the macro being edited was changed or deleted elsewhere, the editor keeps your input and stops the update.

@@ -180,3 +180,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.2.1
 
 The receive terminal is a named region for easier navigation with assistive technology.
+
+## v1.2.2
+
+Saving keeps macros added in other tabs. If the macro being edited was changed or deleted elsewhere, the editor keeps your input and stops the update.
